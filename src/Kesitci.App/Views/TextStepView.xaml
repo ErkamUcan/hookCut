@@ -1,0 +1,59 @@
+<UserControl x:Class="Kesitci.App.Views.TextStepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:Kesitci.Core;assembly=Kesitci.Core">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding ClipMinutes}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextPrimary}" Margin="0,0,12,0" />
+                <Button Style="{StaticResource SecondaryButton}" Content="{x:Static core:Strings.CopyMinutesButton}"
+                        Command="{Binding CopyMinutesCommand}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource PageTitle}" Margin="0" Text="{x:Static core:Strings.Step3Title}" />
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <TextBox Text="{Binding GeminiText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="False"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="15" Padding="14,12"
+                     VerticalContentAlignment="Top" />
+            <TextBlock Text="{x:Static core:Strings.GeminiTextPlaceholder}" FontSize="18" IsHitTestVisible="False"
+                       Foreground="#6B707A" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasGeminiText}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Content="{x:Static core:Strings.PasteButton}"
+                    Command="{Binding PasteFromClipboardCommand}" />
+            <TextBlock Text="{Binding NewNamePreview}" FontSize="17" Foreground="{StaticResource SuccessText}" Margin="2,12,0,0"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{Binding GeminiWarning}" FontSize="16" Foreground="{StaticResource WarningText}" Margin="2,6,0,0"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{Binding GeminiError}" FontSize="16" Foreground="{StaticResource ErrorText}" Margin="2,6,0,0"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Content="{x:Static core:Strings.BackToFrameButton}" Command="{Binding BackToFrameCommand}" />
+            <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Content="{x:Static core:Strings.SaveButton}"
+                    Command="{Binding SaveCommand}" />
+        </Grid>
+    </Grid>
+</UserControl>

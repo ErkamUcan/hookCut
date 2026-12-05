@@ -1,0 +1,56 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+
+namespace Kesitci.Core.Infrastructure;
+
+public sealed class AppSettings
+{
+    public const int DefaultForegroundHeight = 1400;
+
+    /// <summary>Boşsa Videolar\Shorts kullanılır.</summary>
+    public string? OutputRoot { get; set; }
+    public int ForegroundHeight { get; set; } = DefaultForegroundHeight;
+    public string FixedTags { get; set; } = "";
+    public string? LastClipFolder { get; set; }
+
+    public string EffectiveOutputRoot => string.IsNullOrWhiteSpace(OutputRoot) ? AppPaths.DefaultOutputRoot : OutputRoot;
+
+    public AppSettings Clone() => (AppSettings)MemberwiseClone();
+}
+
+public sealed class SettingsService(IAppLog log)
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    public AppSettings Current { get; private set; } = new();
+
+    public void Load()
+    {
+        try
+        {
+            if (File.Exists(AppPaths.SettingsFile))
+                Current = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(AppPaths.SettingsFile)) ?? new();
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            log.Error("Ayar dosyası okunamadı, varsayılanlar kullanılıyor.", ex);
+            Current = new();
+        }
+
+        if (Current.ForegroundHeight is < 1000 or > 1920) Current.ForegroundHeight = AppSettings.DefaultForegroundHeight;
+    }
+
+    public void Save(AppSettings settings)
+    {
+        Current = settings;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(AppPaths.SettingsFile)!);
+            File.WriteAllText(AppPaths.SettingsFile, JsonSerializer.Serialize(settings, JsonOptions));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log.Error("Ayar dosyası yazılamadı.", ex);
+        }
+    }
+}
