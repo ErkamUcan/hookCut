@@ -8,6 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>HookCut</AssemblyName>
     <Product>HookCut</Product>
+    <Version>1.0.0</Version>
     <ApplicationIcon>Assets\hookcut.ico</ApplicationIcon>
     <RootNamespace>Kesitci.App</RootNamespace>
     <!-- WPF'in yerleşik Fluent teması (ThemeMode, açık) -->
