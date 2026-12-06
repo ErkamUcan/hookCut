@@ -29,6 +29,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly SettingsService _settings;
     private readonly IToolLocator _tools;
     private readonly IDownloadService _download;
+    private readonly ILocalCutService _localCut;
     private readonly IMediaProbe _probe;
     private readonly IVerticalRenderService _render;
     private readonly IClipFolderService _folders;
@@ -41,12 +42,14 @@ public sealed partial class MainViewModel : ObservableObject
     private Clip? _clip;
 
     public MainViewModel(IAppLog log, SettingsService settings, IToolLocator tools, IDownloadService download,
-        IMediaProbe probe, IVerticalRenderService render, IClipFolderService folders, IToolInstaller installer, UiService ui)
+        ILocalCutService localCut, IMediaProbe probe, IVerticalRenderService render, IClipFolderService folders,
+        IToolInstaller installer, UiService ui)
     {
         _log = log;
         _settings = settings;
         _tools = tools;
         _download = download;
+        _localCut = localCut;
         _probe = probe;
         _render = render;
         _folders = folders;
@@ -85,7 +88,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsIdle))]
     [NotifyCanExecuteChangedFor(nameof(DownloadCommand), nameof(RenderCommand), nameof(SaveCommand), nameof(OpenExistingFolderCommand),
         nameof(ResumeCommand), nameof(BackToFrameCommand), nameof(OpenSettingsCommand), nameof(InstallToolsCommand),
-        nameof(CheckToolsCommand), nameof(BackToClipCommand))]
+        nameof(CheckToolsCommand), nameof(BackToClipCommand), nameof(PickLocalVideoCommand))]
     private bool _isBusy;
 
     public bool IsIdle => !IsBusy;
@@ -294,6 +297,7 @@ public sealed partial class MainViewModel : ObservableObject
         SetCurrentClip(clip);
         _clipDownloadedThisSession = false;
         LinkText = clip.State.Link;
+        LocalVideoPath = clip.State.SourceFile;
 
         if (clip.HasVertical) EnterTextStep();
         else await EnterFrameStepAsync();

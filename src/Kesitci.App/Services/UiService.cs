@@ -34,6 +34,13 @@ public sealed class UiService(IAppLog log, SettingsService settings)
         return dialog.ShowDialog(Owner) == true ? dialog.FolderName : null;
     }
 
+    public string? PickVideoFile(string? initialDirectory)
+    {
+        var dialog = new OpenFileDialog { Title = Strings.LocalVideoPickTitle, Filter = Strings.LocalVideoFilter };
+        if (initialDirectory is not null && Directory.Exists(initialDirectory)) dialog.InitialDirectory = initialDirectory;
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
     public SettingsResult ShowSettings(int updateSizeMb)
     {
         var window = new SettingsWindow(settings, this, updateSizeMb) { Owner = Owner };

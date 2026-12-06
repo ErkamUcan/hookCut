@@ -6,6 +6,8 @@ namespace Kesitci.Core.Clips;
 public sealed class ClipState
 {
     public string Link { get; set; } = "";
+    /// <summary>Kesit bilgisayardaki bir videodan alındıysa o videonun tam yolu (Link boş kalır).</summary>
+    public string? SourceFile { get; set; }
     public string Start { get; set; } = "";
     public string End { get; set; } = "";
     public string Code { get; set; } = "";
@@ -25,6 +27,9 @@ public sealed class Clip(string folder, ClipState state)
     public string HorizontalPath => Path.Combine(Folder, State.HorizontalFile);
     public string? VerticalPath => State.VerticalFile is null ? null : Path.Combine(Folder, State.VerticalFile);
     public string? TextPath => State.TextFile is null ? null : Path.Combine(Folder, State.TextFile);
+
+    /// <summary>Aynı kaynaktan alınan kesitleri tanımak için: YouTube linki ya da yerel dosya yolu.</summary>
+    public string SourceKey => State.Link.Length > 0 ? State.Link : State.SourceFile ?? "";
 
     public bool HasVertical => VerticalPath is not null && File.Exists(VerticalPath);
     public bool HasText => TextPath is not null && File.Exists(TextPath);

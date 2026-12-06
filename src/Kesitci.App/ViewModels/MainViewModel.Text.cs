@@ -130,7 +130,11 @@ public sealed partial class MainViewModel
         _sourceInfo = null;
         FrameImage = null;
         GeminiText = "";
-        if (!keepLink) LinkText = "";
+        if (!keepLink)
+        {
+            LinkText = "";
+            LocalVideoPath = null;
+        }
         StartText = EndText = "";
         ErrorMessage = null;
         Step = Step.Clip;

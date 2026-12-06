@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kesitci.Core;
 using Kesitci.Core.Clips;
+using Kesitci.Core.Infrastructure;
 using Kesitci.Core.Media;
 using Kesitci.Core.Text;
 
@@ -52,15 +53,55 @@ public sealed partial class MainViewModel
         }
     }
 
-    private bool CanDownload() =>
-        IsIdle &&
-        YouTubeLink.TryNormalize(LinkText, out _) &&
-        TimeParser.TryParse(StartText, out var start) &&
-        TimeParser.TryParse(EndText, out var end) &&
-        end > start;
+    // ---- Bilgisayardan video ----
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLocalVideo), nameof(LocalVideoName), nameof(PrimaryActionText), nameof(TimeHintText), nameof(Step1TitleText))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadCommand))]
+    private string? _localVideoPath;
+
+    public bool IsLocalVideo => LocalVideoPath is not null;
+    public string LocalVideoName => Path.GetFileName(LocalVideoPath ?? "");
+    public string PrimaryActionText => IsLocalVideo ? Strings.CutButton : Strings.DownloadButton;
+    public string Step1TitleText => IsLocalVideo ? Strings.Step1LocalTitle : Strings.Step1Title;
+    public string TimeHintText => IsLocalVideo ? Strings.LocalTimeHint : Strings.TimeHint;
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private void PickLocalVideo()
+    {
+        var initial = LocalVideoPath is not null ? Path.GetDirectoryName(LocalVideoPath)
+            : Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+        var file = _ui.PickVideoFile(initial);
+        if (file is null) return;
+        if (file != LocalVideoPath) StartText = EndText = "";
+        LocalVideoPath = file;
+        ErrorMessage = null;
+    }
+
+    [RelayCommand]
+    private void ClearLocalVideo() => LocalVideoPath = null;
+
+    // ---- İndir / Kesiti al ----
+
+    private bool CanDownload()
+    {
+        if (!IsIdle) return false;
+        var startOk = TimeParser.TryParse(StartText, out var start);
+        var endOk = TimeParser.TryParse(EndText, out var end);
+        if (IsLocalVideo)
+        {
+            // Yerel videoda kutular boş bırakılabilir (baştan / sona kadar).
+            var startEmpty = string.IsNullOrWhiteSpace(StartText);
+            var endEmpty = string.IsNullOrWhiteSpace(EndText);
+            return (startOk || startEmpty) && (endOk || endEmpty) && !(startOk && endOk && end <= start);
+        }
+        return YouTubeLink.TryNormalize(LinkText, out _) && startOk && endOk && end > start;
+    }
 
     [RelayCommand(CanExecute = nameof(CanDownload))]
-    private Task Download() => RunOperationAsync(async ct =>
+    private Task Download() => RunOperationAsync(ct => IsLocalVideo ? CutLocalAsync(LocalVideoPath!, ct) : DownloadFromYouTubeAsync(ct));
+
+    private async Task DownloadFromYouTubeAsync(CancellationToken ct)
     {
         YouTubeLink.TryNormalize(LinkText, out var url);
         TimeParser.TryParse(StartText, out var start);
@@ -85,21 +126,66 @@ public sealed partial class MainViewModel
             throw;
         }
 
-        var clip = new Clip(folder, new ClipState
+        await OpenNewClipAsync(folder, file, new ClipState
         {
             Link = url,
             Start = TimeParser.Format(start),
             End = TimeParser.Format(end),
             Code = code,
-            HorizontalFile = Path.GetFileName(file),
-        });
+        }, ct);
+    }
+
+    private async Task CutLocalAsync(string source, CancellationToken ct)
+    {
+        if (!File.Exists(source)) throw new UserFacingException(Strings.LocalVideoMissing);
+
+        CreateProgress().Report(new(null, Strings.LocalProbing));
+        var info = await _probe.ProbeAsync(source, ct);
+
+        TimeSpan? requestedStart = TimeParser.TryParse(StartText, out var s) ? s : null;
+        TimeSpan? requestedEnd = TimeParser.TryParse(EndText, out var e) ? e : null;
+        var error = LocalCutRange.Resolve(requestedStart, requestedEnd, info.Duration, out var start, out var end, out var toSourceEnd);
+        if (error is not null) throw new UserFacingException(error);
+
+        var code = Clip.BuildCode(start, end);
+        var folder = _folders.CreateFolder(_settings.Current.EffectiveOutputRoot, code);
+        string file;
+        try
+        {
+            file = await _localCut.CutAsync(new LocalCutRequest(source, start, end, toSourceEnd, folder, code), CreateProgress(), ct);
+        }
+        catch (OperationCanceledException)
+        {
+            _folders.DeleteFolder(folder);
+            ShowInfo(Strings.LocalCutCanceled);
+            throw;
+        }
+        catch
+        {
+            _folders.DeleteFolder(folder);
+            throw;
+        }
+
+        await OpenNewClipAsync(folder, file, new ClipState
+        {
+            SourceFile = source,
+            Start = TimeParser.Format(start),
+            End = TimeParser.Format(end),
+            Code = code,
+        }, ct);
+    }
+
+    private async Task OpenNewClipAsync(string folder, string file, ClipState state, CancellationToken ct)
+    {
+        state.HorizontalFile = Path.GetFileName(file);
+        var clip = new Clip(folder, state);
         _folders.SaveState(clip);
         SetCurrentClip(clip);
         _clipDownloadedThisSession = true;
         ResumeName = null;
 
         await PrepareFrameStepAsync(ct);
-    });
+    }
 
     // ---- Yarım kalan kesite devam ----
 

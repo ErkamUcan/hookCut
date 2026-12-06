@@ -38,6 +38,7 @@ public static class Strings
 
     // Adım 1
     public const string Step1Title = "YouTube linkini ve kesit aralığını gir";
+    public const string Step1LocalTitle = "Kesit aralığını gir";
     public const string LinkLabel = "YouTube linki";
     public const string StartLabel = "Başlangıç";
     public const string EndLabel = "Bitiş";
@@ -50,6 +51,16 @@ public static class Strings
     public const string ResumeButton = "Devam et";
     public const string ResumeDismiss = "Kapat";
 
+    public const string PickLocalVideo = "ya da bilgisayardan video seç";
+    public const string LocalVideoLabel = "Bilgisayardaki video";
+    public const string LocalVideoChange = "Başka video seç";
+    public const string LocalVideoRemove = "YouTube linkine dön";
+    public const string LocalVideoPickTitle = "Kesit alınacak videoyu seç";
+    public const string LocalVideoFilter = "Videolar|*.mp4;*.mov;*.mkv;*.avi;*.webm;*.m4v;*.wmv;*.mts;*.m2ts;*.3gp|Tüm dosyalar|*.*";
+    public const string LocalTimeHint = "Boş bırakırsan videonun tamamı alınır. Örnek: 13:39  ya da  13:39-14:39 yapıştır";
+    public const string LocalVideoMissing = "Seçilen video bulunamadı. Taşınmış ya da silinmiş olabilir; tekrar seç.";
+    public const string CutButton = "Kesiti al";
+
     // İndirme
     public const string DownloadPreparing = "Video bilgileri alınıyor...";
     public const string DownloadProgress = "Video indiriliyor... %{0}";
@@ -60,6 +71,13 @@ public static class Strings
         "YouTube indirmeye izin vermedi. Biraz bekleyip tekrar dene. Sorun sürerse Ayarlar → Araçları güncelle.";
     public const string DownloadNoInternet = "YouTube'a bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene.";
     public const string DownloadCanceled = "İndirme iptal edildi.";
+
+    // Bilgisayardan kesim
+    public const string LocalProbing = "Video okunuyor...";
+    public const string LocalCutProgress = "Kesit alınıyor... %{0}";
+    public const string LocalCutFailed = "Videodan kesit alınamadı. Dosya bozuk ya da desteklenmeyen bir biçimde olabilir.";
+    public const string LocalCutCanceled = "Kesit alma iptal edildi.";
+    public const string LocalStartAfterEnd = "Başlangıç, videonun sonundan sonra. Bu video {0} uzunluğunda.";
 
     // Adım 2
     public const string Step2Title = "Konuşmacıyı kadraja al";

@@ -13,7 +13,7 @@ public sealed class AppSettings
     public string FixedTags { get; set; } = "";
     public string? LastClipFolder { get; set; }
 
-    /// <summary>Son dikey videonun linki ve kadraj merkezinin ön plan genişliğine oranı (0–1).</summary>
+    /// <summary>Son dikey videonun kaynağı (link ya da yerel dosya yolu) ve kadraj merkezinin ön plan genişliğine oranı (0–1).</summary>
     public string? LastCropLink { get; set; }
     public double? LastCropCenter { get; set; }
 

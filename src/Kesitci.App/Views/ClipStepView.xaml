@@ -28,11 +28,40 @@
 
         <Border Style="{StaticResource Card}">
             <StackPanel>
-                <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static core:Strings.Step1Title}" />
+                <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Step1TitleText}" />
 
-                <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.LinkLabel}" />
-                <TextBox Style="{StaticResource BigTextBox}" Text="{Binding LinkText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Style="{StaticResource ErrorLine}" Text="{Binding LinkError}" />
+                <!-- YouTube linki -->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsLocalVideo}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.LinkLabel}" />
+                    <TextBox Style="{StaticResource BigTextBox}" Text="{Binding LinkText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource ErrorLine}" Text="{Binding LinkError}" />
+                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                            Content="{x:Static core:Strings.PickLocalVideo}" Command="{Binding PickLocalVideoCommand}" />
+                </StackPanel>
+
+                <!-- Bilgisayardaki video -->
+                <StackPanel Visibility="{Binding IsLocalVideo, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.LocalVideoLabel}" />
+                    <Border Background="#1D2A3D" CornerRadius="8" Padding="16,12">
+                        <TextBlock Text="{Binding LocalVideoName}" FontSize="18" TextTrimming="CharacterEllipsis"
+                                   Foreground="{StaticResource TextPrimary}" ToolTip="{Binding LocalVideoPath}" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Style="{StaticResource LinkButton}" Content="{x:Static core:Strings.LocalVideoChange}"
+                                Command="{Binding PickLocalVideoCommand}" />
+                        <Button Style="{StaticResource LinkButton}" Margin="16,0,0,0" Content="{x:Static core:Strings.LocalVideoRemove}"
+                                Command="{Binding ClearLocalVideoCommand}" />
+                    </StackPanel>
+                </StackPanel>
 
                 <Grid Margin="0,24,0,0">
                     <Grid.ColumnDefinitions>
@@ -49,11 +78,11 @@
                         <TextBox Style="{StaticResource BigTextBox}" Text="{Binding EndText, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                 </Grid>
-                <TextBlock Style="{StaticResource HintText}" Margin="2,8,0,0" Text="{x:Static core:Strings.TimeHint}" />
+                <TextBlock Style="{StaticResource HintText}" Margin="2,8,0,0" Text="{Binding TimeHintText}" />
                 <TextBlock Style="{StaticResource ErrorLine}" Text="{Binding TimeError}" />
 
                 <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Margin="0,32,0,0"
-                        Content="{x:Static core:Strings.DownloadButton}" Command="{Binding DownloadCommand}" IsDefault="True" />
+                        Content="{Binding PrimaryActionText}" Command="{Binding DownloadCommand}" IsDefault="True" />
             </StackPanel>
         </Border>
     </StackPanel>

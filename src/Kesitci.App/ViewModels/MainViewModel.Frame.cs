@@ -78,7 +78,7 @@ public sealed partial class MainViewModel
         FrameNotice = Strings.Step2Hint;
         if (clip.State.CropX is { } saved && clip.State.ForegroundHeight == height)
             CropX = Math.Clamp(saved, 0, MaxCropX);
-        else if (settings.LastCropCenter is { } center && settings.LastCropLink == clip.State.Link && clip.State.Link.Length > 0)
+        else if (settings.LastCropCenter is { } center && settings.LastCropLink == clip.SourceKey && clip.SourceKey.Length > 0)
         {
             // Aynı videodan önceki kesitte konuşmacı neredeyse büyük ihtimalle yine oradadır.
             CenterCropOn(center * ForegroundWidth);
@@ -91,7 +91,7 @@ public sealed partial class MainViewModel
     private void RememberCrop(Clip clip, int cropX)
     {
         var settings = _settings.Current.Clone();
-        settings.LastCropLink = clip.State.Link;
+        settings.LastCropLink = clip.SourceKey;
         settings.LastCropCenter = (cropX + CropMath.OutputWidth / 2.0) / ForegroundWidth;
         _settings.Save(settings);
     }
@@ -131,6 +131,7 @@ public sealed partial class MainViewModel
         }
 
         LinkText = clip.State.Link;
+        LocalVideoPath = clip.State.SourceFile;
         StartText = clip.State.Start;
         EndText = clip.State.End;
         _clip = null;

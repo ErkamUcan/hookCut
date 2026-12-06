@@ -34,6 +34,7 @@ public partial class App : Application
         services.AddSingleton<IVerticalRenderService, VerticalRenderService>();
         services.AddSingleton<IClipFolderService, ClipFolderService>();
         services.AddSingleton<IToolInstaller, ToolInstaller>();
+        services.AddSingleton<ILocalCutService, LocalCutService>();
         services.AddSingleton<UiService>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
