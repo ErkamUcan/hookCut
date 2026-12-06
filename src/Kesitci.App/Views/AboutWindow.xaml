@@ -11,9 +11,10 @@
                 Content="{x:Static core:Strings.Close}" IsCancel="True" IsDefault="True" />
         <StackPanel DockPanel.Dock="Top">
             <StackPanel Orientation="Horizontal">
-                <Image Source="/Assets/logo-256.png" Width="72" Height="72" Margin="0,0,16,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <Image Source="/Assets/icon-dark-512.png" Height="76" Margin="0,0,18,0" RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{x:Static core:Strings.AppName}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                    <Image Source="/Assets/wordmark-dark.png" Height="30" HorizontalAlignment="Left"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock x:Name="VersionText" Style="{StaticResource HintText}" Margin="0,2,0,0" />
                 </StackPanel>
             </StackPanel>

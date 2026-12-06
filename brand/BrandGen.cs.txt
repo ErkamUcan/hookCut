@@ -1,0 +1,137 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+// Marka görsellerinden (beyaz zemin, siyah + kırmızı) uygulama varlıklarını üretir:
+//  - koyu tema için: şeffaf zemin, siyah → açık gri, kırmızı aynen
+//  - exe simgesi: beyaz yuvarlak kare üstünde orijinal renkler
+public static class P
+{
+    static readonly Color Light = Color.FromRgb(0xF1, 0xF1, 0xF1);
+
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        var brand = args[0]; var outDir = args[1];
+        Directory.CreateDirectory(outDir);
+
+        var icon = Load(Path.Combine(brand, "hookcut-icon-black-red.png"));
+        var word = Load(Path.Combine(brand, "hookcut-wordmark-black-red.png"));
+
+        var (iconBox, red) = Analyze(icon);
+        var (wordBox, _) = Analyze(word);
+        Console.WriteLine($"red=#{red.R:X2}{red.G:X2}{red.B:X2} icon={iconBox} word={wordBox}");
+
+        // Koyu tema varlıkları
+        Save(Square(Recolor(Crop(icon, iconBox), red), 512, 0.04), Path.Combine(outDir, "icon-dark-512.png"));
+        Save(Square(Recolor(Crop(icon, iconBox), red), 128, 0.04), Path.Combine(outDir, "icon-dark-128.png"));
+        var wordDark = Recolor(Crop(word, wordBox), red);
+        Save(ScaleToHeight(wordDark, 96), Path.Combine(outDir, "wordmark-dark.png"));
+
+        // Exe simgesi: beyaz yuvarlak kare + orijinal renkli simge
+        var cropped = Crop(icon, iconBox);
+        foreach (var s in new[] { 16, 20, 24, 32, 40, 48, 64, 128, 256 })
+            Save(Tile(cropped, s), Path.Combine(outDir, $"tile-{s}.png"));
+    }
+
+    static BitmapSource Load(string path)
+    {
+        var b = new BitmapImage();
+        b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.UriSource = new Uri(path); b.EndInit();
+        return new FormatConvertedBitmap(b, PixelFormats.Bgra32, null, 0);
+    }
+
+    static byte[] Pixels(BitmapSource b) { var p = new byte[b.PixelWidth * b.PixelHeight * 4]; b.CopyPixels(p, b.PixelWidth * 4, 0); return p; }
+
+    /// <summary>Beyaz olmayan alanın sınırları ve kırmızının ortalama tonu.</summary>
+    static (Int32Rect Box, Color Red) Analyze(BitmapSource b)
+    {
+        var p = Pixels(b); int w = b.PixelWidth, h = b.PixelHeight;
+        int x0 = w, y0 = h, x1 = 0, y1 = 0; long rs = 0, gs = 0, bs = 0, n = 0;
+        for (var y = 0; y < h; y++)
+        for (var x = 0; x < w; x++)
+        {
+            var i = (y * w + x) * 4; byte B = p[i], G = p[i + 1], R = p[i + 2], A = p[i + 3];
+            if (A < 24) continue;
+            x0 = Math.Min(x0, x); y0 = Math.Min(y0, y); x1 = Math.Max(x1, x); y1 = Math.Max(y1, y);
+            if (A > 240 && R > 150 && G < 60 && B < 60) { rs += R; gs += G; bs += B; n++; }
+        }
+        var red = n > 0 ? Color.FromRgb((byte)(rs / n), (byte)(gs / n), (byte)(bs / n)) : Colors.Red;
+        return (new Int32Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), red);
+    }
+
+    static BitmapSource Crop(BitmapSource b, Int32Rect r) => new CroppedBitmap(b, r);
+
+    /// <summary>Şeffaf zemin korunur; siyah mürekkep → açık gri; kırmızı mürekkep → marka kırmızısı. Kenar yumuşaklığı korunur.</summary>
+    static BitmapSource Recolor(BitmapSource src, Color red)
+    {
+        var b = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+        var p = Pixels(b); int w = b.PixelWidth, h = b.PixelHeight;
+        for (var i = 0; i < p.Length; i += 4)
+        {
+            byte B = p[i], G = p[i + 1], R = p[i + 2], a = p[i + 3];
+            // Zemin zaten şeffaf: saydamlık aynen kalır, yalnızca renk değişir (siyah → açık gri, kırmızı aynen).
+            var isRed = R - Math.Max(G, B) > 40;
+            var c = isRed ? red : Light;
+            // Önceden çarpılmamış BGRA
+            p[i] = c.B; p[i + 1] = c.G; p[i + 2] = c.R; p[i + 3] = a;
+        }
+        var o = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, p, w * 4);
+        o.Freeze();
+        return o;
+    }
+
+    static BitmapSource Square(BitmapSource img, int size, double pad)
+    {
+        var v = new DrawingVisual();
+        using (var dc = v.RenderOpen())
+        {
+            var inner = size * (1 - 2 * pad);
+            var s = Math.Min(inner / img.PixelWidth, inner / img.PixelHeight);
+            double w = img.PixelWidth * s, h = img.PixelHeight * s;
+            dc.DrawImage(img, new Rect((size - w) / 2, (size - h) / 2, w, h));
+        }
+        return Render(v, size, size);
+    }
+
+    static BitmapSource ScaleToHeight(BitmapSource img, int height)
+    {
+        var s = (double)height / img.PixelHeight;
+        var width = (int)Math.Round(img.PixelWidth * s);
+        var v = new DrawingVisual();
+        using (var dc = v.RenderOpen()) dc.DrawImage(img, new Rect(0, 0, width, height));
+        return Render(v, width, height);
+    }
+
+    static BitmapSource Tile(BitmapSource icon, int size)
+    {
+        var v = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(v, BitmapScalingMode.HighQuality);
+        using (var dc = v.RenderOpen())
+        {
+            var r = size * 0.22;
+            dc.DrawRoundedRectangle(Brushes.White, null, new Rect(0, 0, size, size), r, r);
+            var inner = size * 0.80;
+            var s = Math.Min(inner / icon.PixelWidth, inner / icon.PixelHeight);
+            double w = icon.PixelWidth * s, h = icon.PixelHeight * s;
+            dc.DrawImage(icon, new Rect((size - w) / 2, (size - h) / 2, w, h));
+        }
+        return Render(v, size, size);
+    }
+
+    static BitmapSource Render(Visual v, int w, int h)
+    {
+        RenderOptions.SetBitmapScalingMode(v, BitmapScalingMode.HighQuality);
+        var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(v);
+        rtb.Freeze();
+        return rtb;
+    }
+
+    static void Save(BitmapSource b, string path)
+    {
+        var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b));
+        using var f = File.Create(path); e.Save(f);
+    }
+}

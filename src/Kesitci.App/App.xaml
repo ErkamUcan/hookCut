@@ -8,10 +8,10 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
             <!--
-                Koyu YouTube teması: #0F0F0F zemin, koyu yüzeyler, kırmızı vurgu. Öğeler "pastel boya" gibi:
-                yumuşak tonlu, hap biçimli, mat butonlar ve çipler. Kenarlık yerine hafif gölge ve ton farkı.
+                Koyu YouTube teması ve HookCut marka renkleri: #0F0F0F zemin, koyu yüzeyler, logodaki kırmızı (#DE030E).
+                Öğeler yumuşak, hap biçimli butonlar ve çipler; kenarlık yerine hafif gölge ve ton farkı.
             -->
-            <Color x:Key="AccentColor">#FF7B7B</Color>
+            <Color x:Key="AccentColor">#DE030E</Color>
             <Color x:Key="ShadowColor">#000000</Color>
 
             <SolidColorBrush x:Key="AppBackground" Color="#0F0F0F" />
@@ -23,14 +23,14 @@
             <SolidColorBrush x:Key="TextSecondary" Color="#AAAAAA" />
             <SolidColorBrush x:Key="TextPlaceholder" Color="#717171" />
             <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}" />
-            <SolidColorBrush x:Key="AccentHover" Color="#FF9696" />
-            <SolidColorBrush x:Key="AccentSoft" Color="#3A2326" />
-            <SolidColorBrush x:Key="AccentText" Color="#FFA3A3" />
+            <SolidColorBrush x:Key="AccentHover" Color="#F02A34" />
+            <SolidColorBrush x:Key="AccentSoft" Color="#3A1416" />
+            <SolidColorBrush x:Key="AccentText" Color="#FF5A63" />
             <!-- Pastel butonların üstündeki koyu yazı (pastel boya gibi mat, okunaklı) -->
-            <SolidColorBrush x:Key="OnPastel" Color="#2A1113" />
+            <SolidColorBrush x:Key="OnPastel" Color="#FFFFFF" />
             <LinearGradientBrush x:Key="PastelPrimary" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#FF9E95" Offset="0" />
-                <GradientStop Color="#FF7383" Offset="1" />
+                <GradientStop Color="#F2242F" Offset="0" />
+                <GradientStop Color="#C8000B" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="StepIdle" Color="#212121" />
             <SolidColorBrush x:Key="StepIdleCircle" Color="#323232" />
@@ -47,7 +47,7 @@
 
             <DropShadowEffect x:Key="SoftShadow" Color="{StaticResource ShadowColor}" BlurRadius="30" ShadowDepth="8" Direction="270"
                               Opacity="0.45" />
-            <DropShadowEffect x:Key="ButtonShadow" Color="#FF7B7B" BlurRadius="22" ShadowDepth="0" Opacity="0.28" />
+            <DropShadowEffect x:Key="ButtonShadow" Color="#DE030E" BlurRadius="22" ShadowDepth="0" Opacity="0.35" />
 
             <!-- Basınca küçülme (0.97, 110 ms ease-out), bırakınca daha yavaş geri dönüş -->
             <Storyboard x:Key="PressIn">
@@ -183,7 +183,7 @@
                                     </Trigger.ExitActions>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter TargetName="Bd" Property="Background" Value="#3A2A2B" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#3A1B1D" />
                                     <Setter TargetName="Bd" Property="Effect" Value="{x:Null}" />
                                     <Setter Property="Foreground" Value="#7A6264" />
                                 </Trigger>

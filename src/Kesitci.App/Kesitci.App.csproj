@@ -25,8 +25,9 @@
 
   <ItemGroup>
     <Resource Include="Assets\hookcut.ico" />
-    <Resource Include="Assets\logo-64.png" />
-    <Resource Include="Assets\logo-256.png" />
+    <Resource Include="Assets\icon-dark-128.png" />
+    <Resource Include="Assets\icon-dark-512.png" />
+    <Resource Include="Assets\wordmark-dark.png" />
   </ItemGroup>
 
   <ItemGroup>
