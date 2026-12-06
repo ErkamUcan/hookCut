@@ -46,11 +46,40 @@ public class CropMathTests
     [Fact]
     public void Filter_matches_tested_command()
     {
+        // Kullanıcının test ettiği komut aynen korunur; katmanlar için yalnızca çıkış etiketi eklenir.
         Assert.Equal(
             "[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:2[bg];" +
-            "[b]scale=-2:1400,crop=1080:1400:704:0[fg];[bg][fg]overlay=0:(H-h)/2",
+            "[b]scale=-2:1400,crop=1080:1400:704:0[fg];[bg][fg]overlay=0:(H-h)/2[v0];[v0]format=yuv420p[vout]",
             VerticalRenderService.BuildFilter(1400, 704));
     }
+
+    [Fact]
+    public void Layers_are_stacked_frame_logo_animation_then_subtitles()
+    {
+        var layers = new RenderLayers(
+            new ImageOverlay(@"C:\Users\Erkam Uçan\çerçeve.png", OverlayPosition.TopLeft, 100),
+            new ImageOverlay(@"C:\logo.png", OverlayPosition.TopRight, 22, 80),
+            [new AnimationOverlay(@"C:\anim\%03d.png", 30, 2, OverlayPosition.TopCenter, 50)]);
+        var graph = RenderComposer.Build(1400, 0, layers, "altyazi.ass");
+
+        Assert.Equal(["-i", @"C:\Users\Erkam Uçan\çerçeve.png", "-i", @"C:\logo.png", "-framerate", "30", "-i", @"C:\anim\%03d.png"],
+            graph.ExtraInputs);
+        // Yollar filtrenin içine girmez (Windows yol kaçışı sorunu yok).
+        Assert.DoesNotContain(@"C:\", graph.Filter);
+        Assert.Contains("[1:v]scale=1080:1920,format=rgba[l0];[v0][l0]overlay=0:0[v1]", graph.Filter);
+        Assert.Contains("[2:v]scale=236:-1,format=rgba,colorchannelmixer=aa=0.8[l1];[v1][l1]overlay=W-w-50:90[v2]", graph.Filter);
+        Assert.Contains("setpts=PTS+2/TB[l2];[v2][l2]overlay=(W-w)/2:90:eof_action=pass[v3]", graph.Filter);
+        Assert.EndsWith("[v3]ass=altyazi.ass:fontsdir=fonts,format=yuv420p[vout]", graph.Filter);
+    }
+
+    [Theory]
+    [InlineData(SubscribeTiming.Start, 60, new[] { 2.0 })]
+    [InlineData(SubscribeTiming.End, 60, new[] { 56.5 })]
+    [InlineData(SubscribeTiming.Both, 60, new[] { 2.0, 56.5 })]
+    [InlineData(SubscribeTiming.Both, 6, new[] { 2.0 })] // kısa videoda iki kez gösterilmez (çakışır)
+    [InlineData(SubscribeTiming.Start, 3, new[] { 0.0 })]
+    public void Subscribe_times(SubscribeTiming timing, double video, double[] expected) =>
+        Assert.Equal(expected, SubscribeSchedule.StartTimes(timing, video, 3.0));
 
     [Theory]
     [InlineData("frame=  36 fps=5.9 q=29.0 size=256KiB time=00:00:30.00 bitrate=1850.8kbits/s", 50.0)]
