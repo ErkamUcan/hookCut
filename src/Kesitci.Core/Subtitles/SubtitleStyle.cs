@@ -27,8 +27,11 @@ public sealed class SubtitleStyle
 {
     public const int MinSize = 50, MaxSize = 130;
 
-    /// <summary>Alt kenardan uzaklık (1920 piksel yüksekliğe göre). Alttaki ~380 piksel Shorts düğmelerinin altında kalır.</summary>
-    public const int MinPosition = 380, MaxPosition = 1100;
+    /// <summary>
+    /// Alt kenardan uzaklık (1920 piksel yüksekliğe göre). Alttaki ~380 piksel Shorts'ta başlık/açıklama yazısının altında
+    /// kalabilir; kullanıcı isterse yine de en alta kadar indirebilsin diye sınır 80.
+    /// </summary>
+    public const int MinPosition = 80, MaxPosition = 1100;
 
     public string Preset { get; set; } = SubtitlePresets.Classic;
     public string Font { get; set; } = "montserrat";
