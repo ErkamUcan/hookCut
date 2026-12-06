@@ -31,8 +31,10 @@ public partial class App : Application
             return;
         }
 
+        // Eski adla (Kesitçi) kalan veriler yeni ada taşınır; log klasörü de onun içinde olduğu için önce bu.
+        AppPaths.MigrateFromOldName();
         var log = new FileLog(AppPaths.LogsDir);
-        log.Info("Kesitçi başladı.");
+        log.Info("HookCut başladı.");
 
         DispatcherUnhandledException += (_, args) => OnUnhandled(log, args);
 
@@ -56,7 +58,9 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
         _services = services.BuildServiceProvider();
 
-        _services.GetRequiredService<SettingsService>().Load();
+        var settings = _services.GetRequiredService<SettingsService>();
+        settings.Load();
+        Strings.Language = settings.Current.UiLanguage == "en" ? UiLanguage.English : UiLanguage.Turkish;
         _services.GetRequiredService<SubtitleTerms>().EnsureFiles();
         TempFiles.Clean();
 

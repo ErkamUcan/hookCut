@@ -28,6 +28,15 @@ public partial class SettingsWindow : Window
         new("auto", Strings.LanguageAuto),
     ];
 
+    /// <summary>Arayüz dili değiştiyse true; uygulama yeniden başlatılarak uygulanır.</summary>
+    public bool UiLanguageChanged { get; private set; }
+
+    public static readonly IReadOnlyList<LanguageChoice> UiLanguages =
+    [
+        new("tr", Strings.UiLanguageTurkish),
+        new("en", Strings.UiLanguageEnglish),
+    ];
+
     public SettingsWindow(SettingsService settings, UiService ui, int updateSizeMb, bool modelInstalled, int modelSizeMb)
     {
         _settings = settings;
@@ -39,6 +48,9 @@ public partial class SettingsWindow : Window
         ZoomSlider.Value = _draft.ForegroundHeight;
         TagsBox.Text = _draft.FixedTags;
         UpdateHint.Text = string.Format(Strings.SettingsUpdateToolsHint, updateSizeMb);
+
+        UiLanguageBox.ItemsSource = UiLanguages;
+        UiLanguageBox.SelectedValue = _draft.UiLanguage == "en" ? "en" : "tr";
 
         LanguageBox.ItemsSource = Languages;
         LanguageBox.SelectedValue = Languages.Any(l => l.Code == _draft.SubtitleLanguage) ? _draft.SubtitleLanguage : "tr";
@@ -87,6 +99,9 @@ public partial class SettingsWindow : Window
         _draft.ForegroundHeight = (int)ZoomSlider.Value;
         _draft.FixedTags = TagsBox.Text.Trim();
         _draft.SubtitleLanguage = LanguageBox.SelectedValue as string ?? "tr";
+        var uiLanguage = UiLanguageBox.SelectedValue as string ?? "tr";
+        UiLanguageChanged = uiLanguage != _settings.Current.UiLanguage;
+        _draft.UiLanguage = uiLanguage;
         _settings.Save(_draft);
         DialogResult = true;
     }

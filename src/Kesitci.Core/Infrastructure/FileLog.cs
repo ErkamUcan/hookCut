@@ -7,7 +7,7 @@ public interface IAppLog
     void Error(string message, Exception? ex = null);
 }
 
-/// <summary>Günlük log dosyasına yazar: %LOCALAPPDATA%\Kesitci\logs\kesitci-yyyy-MM-dd.log</summary>
+/// <summary>Günlük log dosyasına yazar: %LOCALAPPDATA%\HookCut\logs\hookcut-yyyy-MM-dd.log</summary>
 public sealed class FileLog : IAppLog
 {
     private readonly Lock _lock = new();
@@ -20,7 +20,7 @@ public sealed class FileLog : IAppLog
         DeleteOldLogs();
     }
 
-    public string CurrentFile => Path.Combine(_dir, $"kesitci-{DateTime.Now:yyyy-MM-dd}.log");
+    public string CurrentFile => Path.Combine(_dir, $"hookcut-{DateTime.Now:yyyy-MM-dd}.log");
 
     public void Info(string message) => Write("INFO ", message);
 
@@ -41,7 +41,7 @@ public sealed class FileLog : IAppLog
     {
         try
         {
-            foreach (var file in Directory.GetFiles(_dir, "kesitci-*.log"))
+            foreach (var file in Directory.GetFiles(_dir, "hookcut-*.log"))
                 if (File.GetLastWriteTime(file) < DateTime.Now.AddDays(-14))
                     File.Delete(file);
         }

@@ -39,7 +39,7 @@ public static class HttpDownload
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(60) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Kesitci/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("HookCut/1.0");
         return client;
     }
 }

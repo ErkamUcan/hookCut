@@ -256,6 +256,12 @@ public sealed partial class MainViewModel : ObservableObject
         var result = _ui.ShowSettings(_installer.ApproximateSizeMb(UpdatableTools(_tools.FindMissing())),
             _transcriber.IsModelInstalled, _transcriber.ModelSizeMb);
         if (result == SettingsResult.Cancelled) return;
+        if (result == SettingsResult.Restart)
+        {
+            // Yeni dil açılışta uygulanır: uygulamanın yeni bir kopyasını başlatıp bu pencereyi kapat.
+            _ui.Restart();
+            return;
+        }
 
         if (IsFrameStep && oldHeight != _settings.Current.ForegroundHeight)
             ApplyForegroundHeight(_settings.Current.ForegroundHeight);

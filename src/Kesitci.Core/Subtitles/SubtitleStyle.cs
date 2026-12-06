@@ -67,11 +67,11 @@ public static class SubtitlePresets
 
     public static readonly IReadOnlyList<SubtitlePreset> All =
     [
-        new(Classic, "Klasik", s => Set(s, "montserrat", 80, "#FFFFFF", "#FFD400", highlight: true, upper: false, box: false)),
-        new("kutulu", "Kutulu", s => Set(s, "poppins", 72, "#FFFFFF", "#FFD400", highlight: true, upper: false, box: true)),
-        new("buyuk", "Büyük harf", s => Set(s, "anton", 96, "#FFFFFF", "#3DDC84", highlight: true, upper: true, box: false)),
-        new("zarif", "Zarif", s => Set(s, "abril", 84, "#FFFFFF", "#FFB347", highlight: true, upper: false, box: false)),
-        new("sade", "Sade", s => Set(s, "poppins", 70, "#FFFFFF", "#FFD400", highlight: false, upper: false, box: false)),
+        new(Classic, Strings.PresetClassic, s => Set(s, "montserrat", 80, "#FFFFFF", "#FFD400", highlight: true, upper: false, box: false)),
+        new("kutulu", Strings.PresetBoxed, s => Set(s, "poppins", 72, "#FFFFFF", "#FFD400", highlight: true, upper: false, box: true)),
+        new("buyuk", Strings.PresetUppercase, s => Set(s, "anton", 96, "#FFFFFF", "#3DDC84", highlight: true, upper: true, box: false)),
+        new("zarif", Strings.PresetElegant, s => Set(s, "abril", 84, "#FFFFFF", "#FFB347", highlight: true, upper: false, box: false)),
+        new("sade", Strings.PresetPlain, s => Set(s, "poppins", 70, "#FFFFFF", "#FFD400", highlight: false, upper: false, box: false)),
     ];
 
     private static void Set(SubtitleStyle s, string font, int size, string text, string highlightColor, bool highlight, bool upper, bool box)
@@ -98,12 +98,12 @@ public static class SubtitleColors
 {
     public static readonly IReadOnlyList<(string Name, string Hex)> Highlights =
     [
-        ("Sarı", "#FFD400"),
-        ("Yeşil", "#3DDC84"),
-        ("Turuncu", "#FFB347"),
-        ("Kırmızı", "#FF5A5A"),
-        ("Mavi", "#4DA3FF"),
-        ("Pembe", "#FF7AC6"),
+        (Strings.ColorYellow, "#FFD400"),
+        (Strings.ColorGreen, "#3DDC84"),
+        (Strings.ColorOrange, "#FFB347"),
+        (Strings.ColorRed, "#FF5A5A"),
+        (Strings.ColorBlue, "#4DA3FF"),
+        (Strings.ColorPink, "#FF7AC6"),
     ];
 }
 

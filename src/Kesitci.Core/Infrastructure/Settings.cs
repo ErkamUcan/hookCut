@@ -20,6 +20,9 @@ public sealed class AppSettings
     /// <summary>Altyazı görünümü (kanal şablonu): son seçilen stil sonraki videolarda da kullanılır.</summary>
     public Subtitles.SubtitleStyle SubtitleStyle { get; set; } = new();
 
+    /// <summary>Arayüz dili: "tr" (varsayılan) ya da "en".</summary>
+    public string UiLanguage { get; set; } = "tr";
+
     /// <summary>Konuşma tanıma dili: "tr", "ar", "en" ya da "auto" (otomatik algıla).</summary>
     public string SubtitleLanguage { get; set; } = "tr";
 

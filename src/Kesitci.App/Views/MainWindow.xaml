@@ -9,7 +9,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
         Title="{x:Static core:Strings.AppName}"
-        Icon="/Assets/kesitci.ico"
+        Icon="/Assets/hookcut.ico"
         Width="1180" Height="820" MinWidth="960" MinHeight="680"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource AppBackground}"

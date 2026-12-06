@@ -4,5 +4,5 @@ namespace Kesitci.Core;
 public static class AppInfo
 {
     /// <summary>Projenin GitHub sayfası ("Hakkında" penceresinde gösterilir). Depo adı değişirse yalnızca burası güncellenir.</summary>
-    public const string GitHubUrl = "https://github.com/ErkamUcan/Kesitci";
+    public const string GitHubUrl = "https://github.com/ErkamUcan/HookCut";
 }

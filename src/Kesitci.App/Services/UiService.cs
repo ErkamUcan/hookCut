@@ -41,6 +41,20 @@ public sealed class UiService(IAppLog log, SettingsService settings)
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
     }
 
+    /// <summary>Uygulamayı yeniden başlatır (ör. arayüz dili değişince).</summary>
+    public void Restart()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true });
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            log.Error("Uygulama yeniden başlatılamadı.", ex);
+        }
+    }
+
     public void ShowAbout() => new AboutWindow { Owner = Owner }.ShowDialog();
 
     /// <summary>Bağlantıyı varsayılan tarayıcıda açar.</summary>
@@ -66,6 +80,7 @@ public sealed class UiService(IAppLog log, SettingsService settings)
     {
         var window = new SettingsWindow(settings, this, updateSizeMb, modelInstalled, modelSizeMb) { Owner = Owner };
         if (window.ShowDialog() != true) return SettingsResult.Cancelled;
+        if (window.UiLanguageChanged && Confirm(Strings.RestartForLanguage)) return SettingsResult.Restart;
         if (window.UpdateToolsRequested) return SettingsResult.UpdateTools;
         return window.DownloadModelRequested ? SettingsResult.DownloadModel : SettingsResult.Saved;
     }
@@ -139,7 +154,7 @@ public sealed class UiService(IAppLog log, SettingsService settings)
     }
 }
 
-public enum SettingsResult { Cancelled, Saved, UpdateTools, DownloadModel }
+public enum SettingsResult { Cancelled, Saved, UpdateTools, DownloadModel, Restart }
 
 /// <summary>Uygulamanın kendi geçici dosyaları (önizleme kareleri).</summary>
 public static class TempFiles

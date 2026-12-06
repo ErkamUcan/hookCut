@@ -3,10 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:Kesitci.Core;assembly=Kesitci.Core"
         Title="{x:Static core:Strings.SettingsTitle}"
-        Icon="/Assets/kesitci.ico"
+        Icon="/Assets/hookcut.ico"
         Width="640" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" Background="{StaticResource AppBackground}" FontSize="15">
     <StackPanel Margin="28">
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.SettingsUiLanguage}" />
+        <ComboBox x:Name="UiLanguageBox" FontSize="15" MinWidth="240" HorizontalAlignment="Left" DisplayMemberPath="Name"
+                  SelectedValuePath="Code" />
+        <TextBlock Style="{StaticResource HintText}" Margin="2,6,0,24" Text="{x:Static core:Strings.SettingsUiLanguageHint}" />
+
         <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.SettingsOutputRoot}" />
         <DockPanel>
             <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"

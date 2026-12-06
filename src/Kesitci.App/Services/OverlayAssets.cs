@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Kesitci.Core;
 using Kesitci.Core.Infrastructure;
 
 namespace Kesitci.App.Services;
@@ -26,22 +27,22 @@ public static class OverlayAssets
 
     public static readonly IReadOnlyList<AssetChoice> Frames =
     [
-        new("ince-beyaz", "İnce beyaz"),
-        new("altin", "Altın çift çizgi"),
-        new("yuvarlak", "Yuvarlak köşeler"),
-        new("sinema", "Sinema bantları"),
-        new("geometrik", "Geometrik desen"),
-        new("kose-susu", "Köşe süsü"),
-        new("golge", "Yumuşak gölge"),
-        new("neon", "Neon"),
+        new("ince-beyaz", Strings.FrameThinWhite),
+        new("altin", Strings.FrameGold),
+        new("yuvarlak", Strings.FrameRounded),
+        new("sinema", Strings.FrameCinema),
+        new("geometrik", Strings.FrameGeometric),
+        new("kose-susu", Strings.FrameCorners),
+        new("golge", Strings.FrameVignette),
+        new("neon", Strings.FrameNeon),
     ];
 
     public static readonly IReadOnlyList<AssetChoice> SubscribeStyles =
     [
-        new("buton", "Buton + tıklama"),
-        new("zil", "Buton + zil"),
-        new("sade", "Sade yazı"),
-        new("rozet", "Rozet"),
+        new("buton", Strings.SubscribeStyleButton),
+        new("zil", Strings.SubscribeStyleBell),
+        new("sade", Strings.SubscribeStylePlain),
+        new("rozet", Strings.SubscribeStyleBadge),
     ];
 
     private static string Root => Path.Combine(AppPaths.LocalRoot, "assets", "v" + Version);
@@ -178,7 +179,7 @@ public static class OverlayAssets
     /// <summary>Kare dizisinin ffmpeg deseni (…\%03d.png). Yoksa üretir.</summary>
     public static string SubscribePattern(string style)
     {
-        var dir = Path.Combine(Root, "subscribe", style);
+        var dir = SubscribeDir(style);
         var frameCount = (int)(SubscribeSeconds * FrameRate);
         if (!File.Exists(Path.Combine(dir, frameCount.ToString("000", CultureInfo.InvariantCulture) + ".png")))
         {
@@ -197,8 +198,12 @@ public static class OverlayAssets
     public static string SubscribeThumbnail(string style)
     {
         SubscribePattern(style);
-        return Path.Combine(Root, "subscribe", style, "040.png");
+        return Path.Combine(SubscribeDir(style), "040.png");
     }
+
+    /// <summary>Animasyonda yazı olduğu için her arayüz dilinin kendi önbelleği var.</summary>
+    private static string SubscribeDir(string style) =>
+        Path.Combine(Root, "subscribe", Strings.Language == UiLanguage.English ? "en" : "tr", style);
 
     private static readonly Color Red = Color.FromRgb(0xE5, 0x1E, 0x1E);
     private static readonly Typeface Bold = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Black, FontStretches.Normal);
@@ -215,7 +220,7 @@ public static class OverlayAssets
             case "sade":
             {
                 var rise = (1 - EaseOut(Math.Clamp(t / 0.4, 0, 1))) * 30;
-                DrawText(dc, "Abone olmayı unutma!", 52, Brushes.White, new Point(center.X, center.Y - 10 + rise), shadow: true);
+                DrawText(dc, Strings.AnimDontForget, 52, Brushes.White, new Point(center.X, center.Y - 10 + rise), shadow: true);
                 var line = EaseOut(Math.Clamp((t - 0.4) / 0.5, 0, 1));
                 dc.DrawRoundedRectangle(new SolidColorBrush(Red), null,
                     new Rect(center.X - 220 * line, center.Y + 40 + rise, 440 * line, 9), 4, 4);
@@ -229,8 +234,8 @@ public static class OverlayAssets
                 dc.PushTransform(new ScaleTransform(pop * pulse, pop * pulse, center.X, center.Y));
                 dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)), null, new Point(center.X + 4, center.Y + 6), 108, 108);
                 dc.DrawEllipse(new SolidColorBrush(Red), new Pen(Brushes.White, 6), center, 104, 104);
-                DrawText(dc, "ABONE", 40, Brushes.White, new Point(center.X, center.Y - 20));
-                DrawText(dc, "OL", 40, Brushes.White, new Point(center.X, center.Y + 24));
+                DrawText(dc, Strings.AnimBadgeLine1, 40, Brushes.White, new Point(center.X, center.Y - 20));
+                DrawText(dc, Strings.AnimBadgeLine2, 40, Brushes.White, new Point(center.X, center.Y + 24));
                 dc.Pop();
                 break;
             }
@@ -256,11 +261,11 @@ public static class OverlayAssets
                     dc.PushTransform(new RotateTransform(swing, bellCenter.X, bellCenter.Y - 30));
                     DrawBell(dc, bellCenter);
                     dc.Pop();
-                    DrawText(dc, "ABONE OL", 46, Brushes.White, new Point(center.X + 34, center.Y));
+                    DrawText(dc, Strings.AnimSubscribe, 46, Brushes.White, new Point(center.X + 34, center.Y));
                 }
                 else
                 {
-                    DrawText(dc, clicked ? "ABONE OLUNDU ✓" : "ABONE OL", clicked ? 40 : 46, Brushes.White, center);
+                    DrawText(dc, clicked ? Strings.AnimSubscribed : Strings.AnimSubscribe, clicked ? 40 : 46, Brushes.White, center);
                 }
                 dc.Pop();
 
