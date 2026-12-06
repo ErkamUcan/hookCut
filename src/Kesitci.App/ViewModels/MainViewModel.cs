@@ -80,6 +80,7 @@ public sealed partial class MainViewModel : ObservableObject
             item.IsActive = item.Number == index;
             item.IsDone = item.Number < index;
         }
+        if (value == Step.Clip) EnsurePreview();
     }
 
     // ---- Uzun işlem durumu ----
@@ -159,6 +160,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _operationCts?.Cancel();
         await _currentOperation;
+        await CancelPreviewAndWaitAsync();
     }
 
     private void ShowInfo(string message)

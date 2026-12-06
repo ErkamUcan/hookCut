@@ -10,6 +10,9 @@ public interface IDownloadService
 {
     /// <summary>Kesiti indirir ve oluşan mp4'ün tam yolunu döndürür.</summary>
     Task<string> DownloadAsync(DownloadRequest request, IProgress<TaskProgress> progress, CancellationToken ct);
+
+    /// <summary>Önizleme için videonun yalnızca sesini (m4a) indirir; yüzde ilerlemesi bildirir.</summary>
+    Task<string> DownloadPreviewAudioAsync(string url, string outputBasePath, IProgress<double> progress, CancellationToken ct);
 }
 
 public sealed partial class DownloadService(IToolLocator tools, ProcessRunner runner, IAppLog log) : IDownloadService
@@ -42,14 +45,6 @@ public sealed partial class DownloadService(IToolLocator tools, ProcessRunner ru
             request.Url,
         };
 
-        // yt-dlp, YouTube için deno'yu PATH'te arar.
-        var environment = new Dictionary<string, string?>
-        {
-            ["PATH"] = Path.GetDirectoryName(deno) + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
-            ["PYTHONIOENCODING"] = "utf-8",
-            ["PYTHONUTF8"] = "1",
-        };
-
         progress.Report(new TaskProgress(null, Strings.DownloadPreparing));
 
         void OnLine(string line)
@@ -59,7 +54,7 @@ public sealed partial class DownloadService(IToolLocator tools, ProcessRunner ru
                 progress.Report(new TaskProgress(p, string.Format(Strings.DownloadProgress, (int)p)));
         }
 
-        var result = await runner.RunAsync(ytDlp, args, OnLine, ct, environment: environment);
+        var result = await runner.RunAsync(ytDlp, args, OnLine, ct, environment: YtDlpEnvironment(deno));
 
         var file = Path.Combine(request.Folder, request.FileBaseName + ".mp4");
         if (result.Success && File.Exists(file)) return file;
@@ -67,6 +62,47 @@ public sealed partial class DownloadService(IToolLocator tools, ProcessRunner ru
         log.Error($"İndirme başarısız. Çıkış kodu {result.ExitCode}, dosya var mı: {File.Exists(file)}");
         throw new UserFacingException(ExplainFailure(result.Output));
     }
+
+    public async Task<string> DownloadPreviewAudioAsync(string url, string outputBasePath, IProgress<double> progress, CancellationToken ct)
+    {
+        var ytDlp = tools.Require(Tool.YtDlp);
+        var ffmpeg = tools.Require(Tool.Ffmpeg);
+        var deno = tools.Require(Tool.Deno);
+
+        var args = new List<string>
+        {
+            "--ignore-config",
+            "--no-playlist",
+            "-f", "ba[ext=m4a]/ba[acodec^=mp4a]",
+            "-N", "4",
+            "--ffmpeg-location", ffmpeg,
+            "--newline",
+            "--progress-template", "download:%(progress._percent_str)s",
+            "-o", outputBasePath.Replace("%", "%%") + ".%(ext)s",
+            url,
+        };
+
+        void OnLine(string line)
+        {
+            var match = PercentRegex().Match(line);
+            if (match.Success) progress.Report(double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture));
+        }
+
+        var result = await runner.RunAsync(ytDlp, args, OnLine, ct, environment: YtDlpEnvironment(deno));
+        var file = outputBasePath + ".m4a";
+        if (result.Success && File.Exists(file)) return file;
+
+        log.Error($"Önizleme sesi indirilemedi. Çıkış kodu {result.ExitCode}.");
+        throw new UserFacingException(Strings.PreviewAudioFailed);
+    }
+
+    /// <summary>yt-dlp, YouTube için deno'yu PATH'te arar.</summary>
+    private static Dictionary<string, string?> YtDlpEnvironment(string deno) => new()
+    {
+        ["PATH"] = Path.GetDirectoryName(deno) + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
+        ["PYTHONIOENCODING"] = "utf-8",
+        ["PYTHONUTF8"] = "1",
+    };
 
     /// <summary>ffmpeg'in "time=00:00:12.34" satırlarından ya da yt-dlp'nin "42.3%" satırlarından yüzde çıkarır.</summary>
     public static double? ParsePercent(string line, double durationSeconds)

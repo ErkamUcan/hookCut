@@ -34,6 +34,17 @@ public static partial class TimeParser
         return true;
     }
 
+    /// <summary>
+    /// −/+ tuşları için: zamanı verilen saniye kadar kaydırıp biçimler. Boş ya da okunamayan metin 0 sayılır,
+    /// sonuç 0'ın altına inmez.
+    /// </summary>
+    public static string Shift(string? text, int deltaSeconds)
+    {
+        TryParse(text, out var time);
+        var shifted = time + TimeSpan.FromSeconds(deltaSeconds);
+        return Format(shifted < TimeSpan.Zero ? TimeSpan.Zero : shifted);
+    }
+
     /// <summary>"13:39-14:39" ya da "13:39 - 14:39" gibi bir aralığı iki parçaya böler.</summary>
     public static bool TrySplitRange(string? text, out string start, out string end)
     {

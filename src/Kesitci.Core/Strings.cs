@@ -79,6 +79,21 @@ public static class Strings
     public const string LocalCutCanceled = "Kesit alma iptal edildi.";
     public const string LocalStartAfterEnd = "Başlangıç, videonun sonundan sonra. Bu video {0} uzunluğunda.";
 
+    // Kesit önizlemesi (Adım 1)
+    public const string PreviewAudioLoading = "Önizleme için ses alınıyor... %{0}";
+    public const string PreviewAudioFailed = "Önizleme yüklenemedi. Kesiti yine de indirebilirsin.";
+    public const string PreviewRetry = "Tekrar dene";
+    public const string PreviewAudioOnly = "Yalnızca ses önizlemesi";
+    public const string PreviewPlay = "▶ Oynat";
+    public const string PreviewPause = "❚❚ Durdur";
+    public const string PreviewPlayStart = "▶ Başlangıcı dinle";
+    public const string PreviewPlayEnd = "▶ Bitişi dinle";
+    public const string PreviewSetStart = "Başlangıç burası";
+    public const string PreviewSetEnd = "Bitiş burası";
+    public const string PreviewHint = "−/+ ile saniye saniye ayarla (klavyede ↑/↓, Shift ile 5 sn). Her değişiklikte o kısım çalar.";
+    public const string Minus = "−";
+    public const string Plus = "+";
+
     // Adım 2
     public const string Step2Title = "Konuşmacıyı kadraja al";
     public const string Step2Hint = "Kaydırıcıyla ya da soldaki resme tıklayarak kadrajı konuşmacının üstüne getir.";

@@ -9,6 +9,9 @@ public interface ILocalCutService
 {
     /// <summary>Bilgisayardaki bir videodan kesiti mp4 olarak çıkarır ve oluşan dosyanın tam yolunu döndürür.</summary>
     Task<string> CutAsync(LocalCutRequest request, IProgress<TaskProgress> progress, CancellationToken ct);
+
+    /// <summary>Oynatıcının açamadığı biçimler (ör. bazı mkv/avi) için önizlemede kullanılacak sesi m4a olarak çıkarır.</summary>
+    Task ExtractPreviewAudioAsync(string source, string outputM4a, CancellationToken ct);
 }
 
 /// <summary>Kullanıcının girdiği aralığı videonun gerçek süresine göre yorumlar.</summary>
@@ -76,6 +79,25 @@ public sealed class LocalCutService(IToolLocator tools, ProcessRunner runner, IA
 
         log.Error($"Yerel kesim başarısız, çıkış kodu {result.ExitCode}.");
         throw new UserFacingException(Strings.LocalCutFailed);
+    }
+
+    public async Task ExtractPreviewAudioAsync(string source, string outputM4a, CancellationToken ct)
+    {
+        var ffmpeg = tools.Require(Tool.Ffmpeg);
+        var result = await runner.RunAsync(ffmpeg,
+        [
+            "-hide_banner", "-nostdin", "-nostats", "-y",
+            "-i", source,
+            "-vn", "-map", "0:a:0",
+            "-c:a", "aac", "-b:a", "96k",
+            outputM4a,
+        ], null, ct);
+
+        if (!result.Success || !File.Exists(outputM4a))
+        {
+            log.Error($"Önizleme sesi çıkarılamadı, çıkış kodu {result.ExitCode}.");
+            throw new UserFacingException(Strings.PreviewAudioFailed);
+        }
     }
 
     private static string Seconds(TimeSpan time) => time.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture);

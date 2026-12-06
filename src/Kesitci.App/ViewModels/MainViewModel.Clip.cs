@@ -99,7 +99,14 @@ public sealed partial class MainViewModel
     }
 
     [RelayCommand(CanExecute = nameof(CanDownload))]
-    private Task Download() => RunOperationAsync(ct => IsLocalVideo ? CutLocalAsync(LocalVideoPath!, ct) : DownloadFromYouTubeAsync(ct));
+    private async Task Download()
+    {
+        // Önizleme indirmesi asıl indirmeyle bant genişliği için yarışmasın; Adım 1'e dönülünce kaldığı yerden başlar.
+        CancelPreviewLoad();
+        PreviewStatus = null;
+        await RunOperationAsync(ct => IsLocalVideo ? CutLocalAsync(LocalVideoPath!, ct) : DownloadFromYouTubeAsync(ct));
+        if (Step == Step.Clip) EnsurePreview();
+    }
 
     private async Task DownloadFromYouTubeAsync(CancellationToken ct)
     {
