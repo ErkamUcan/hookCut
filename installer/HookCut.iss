@@ -11,7 +11,7 @@
 #define AppName "HookCut"
 #define AppVersion "1.0.0"
 #define AppPublisher "HookCut"
-#define AppUrl "https://github.com/ErkamUcan/HookCut"
+#define AppUrl "https://github.com/ErkamUcan/hookCut"
 #define AppExe "HookCut.exe"
 
 [Setup]
