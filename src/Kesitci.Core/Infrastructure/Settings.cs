@@ -20,12 +20,18 @@ public sealed class AppSettings
     /// <summary>Altyazı görünümü (kanal şablonu): son seçilen stil sonraki videolarda da kullanılır.</summary>
     public Subtitles.SubtitleStyle SubtitleStyle { get; set; } = new();
 
+    /// <summary>Konuşma tanıma dili: "tr", "ar", "en" ya da "auto" (otomatik algıla).</summary>
+    public string SubtitleLanguage { get; set; } = "tr";
+
+    public Media.LayerSettings Layers { get; set; } = new();
+
     public string EffectiveOutputRoot => string.IsNullOrWhiteSpace(OutputRoot) ? AppPaths.DefaultOutputRoot : OutputRoot;
 
     public AppSettings Clone()
     {
         var copy = (AppSettings)MemberwiseClone();
         copy.SubtitleStyle = SubtitleStyle.Clone();
+        copy.Layers = Layers.Clone();
         return copy;
     }
 }

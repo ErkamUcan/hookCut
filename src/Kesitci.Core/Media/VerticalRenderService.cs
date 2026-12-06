@@ -1,11 +1,14 @@
 using System.Globalization;
+using System.Text;
 using Kesitci.Core.Infrastructure;
 using Kesitci.Core.Subtitles;
 
 namespace Kesitci.Core.Media;
 
 /// <param name="Subtitles">Videoya yakılacak altyazının ASS içeriği; null ise altyazısız.</param>
-public sealed record RenderRequest(string Input, string Output, VideoInfo Source, int ForegroundHeight, int CropX, string? Subtitles = null);
+/// <param name="Layers">Çerçeve, logo, animasyon katmanları; null ise yok.</param>
+public sealed record RenderRequest(string Input, string Output, VideoInfo Source, int ForegroundHeight, int CropX,
+    string? Subtitles = null, RenderLayers? Layers = null);
 
 public interface IVerticalRenderService
 {
@@ -14,21 +17,20 @@ public interface IVerticalRenderService
 
     /// <summary>Sonucun verilen andaki tek karesini png olarak üretir (aynı filtreyle; önizleme birebir sonuç gibi görünür).</summary>
     Task RenderFrameAsync(RenderRequest request, double atSeconds, string outputPng, CancellationToken ct);
+
+    /// <summary>Oynatma önizlemesi: verilen andan başlayan kısa, küçük boyutlu, sesli bir klip (aynı filtreyle).</summary>
+    Task RenderPreviewClipAsync(RenderRequest request, double fromSeconds, double seconds, string outputMp4, CancellationToken ct);
 }
 
 public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runner, IAppLog log) : IVerticalRenderService
 {
     private const string RenderAssName = "altyazi.ass";
     private const string PreviewAssName = "onizleme.ass";
+    private const string ClipAssName = "oynatma.ass";
 
-    /// <param name="assFile">Altyazı dosyasının çalışma klasörüne göre adı; null ise altyazısız.</param>
-    public static string BuildFilter(int foregroundHeight, int cropX, string? assFile = null) =>
-        "[0:v]split[a][b];" +
-        $"[a]scale={CropMath.OutputWidth}:{CropMath.OutputHeight}:force_original_aspect_ratio=increase," +
-        $"crop={CropMath.OutputWidth}:{CropMath.OutputHeight},boxblur=25:2[bg];" +
-        $"[b]scale=-2:{foregroundHeight},crop={CropMath.OutputWidth}:{foregroundHeight}:{cropX}:0[fg];" +
-        "[bg][fg]overlay=0:(H-h)/2" +
-        (assFile is null ? "" : $",ass={assFile}:fontsdir={FontStore.DirName}");
+    /// <summary>Yalnızca bulanık arka plan + kadraj (katmansız, altyazısız) filtresi.</summary>
+    public static string BuildFilter(int foregroundHeight, int cropX) =>
+        RenderComposer.Build(foregroundHeight, cropX, RenderLayers.None, null).Filter;
 
     /// <summary>Altyazı varsa ass dosyasını ve yazı tiplerini çalışma klasörüne yazar; ffmpeg orada çalışır.</summary>
     private static string? PrepareSubtitles(string? subtitles, string assName)
@@ -36,47 +38,74 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
         if (subtitles is null) return null;
         Directory.CreateDirectory(AppPaths.RenderDir);
         FontStore.ExtractTo(AppPaths.RenderDir);
-        File.WriteAllText(Path.Combine(AppPaths.RenderDir, assName), subtitles, new System.Text.UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(AppPaths.RenderDir, assName), subtitles, new UTF8Encoding(false));
         return assName;
     }
+
+    private static string Seconds(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
     public async Task RenderFrameAsync(RenderRequest request, double atSeconds, string outputPng, CancellationToken ct)
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         var assFile = PrepareSubtitles(request.Subtitles, PreviewAssName);
-        var result = await runner.RunAsync(ffmpeg,
+        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile);
+
+        // -copyts: kare kendi zamanını korur; altyazı ve animasyon o anki hallerini gösterir.
+        List<string> args = ["-hide_banner", "-nostdin", "-y", "-ss", Seconds(atSeconds), "-copyts", "-i", request.Input];
+        args.AddRange(graph.ExtraInputs);
+        args.AddRange(["-filter_complex", graph.Filter, "-map", RenderComposer.OutputLabel, "-frames:v", "1", "-update", "1", outputPng]);
+
+        var result = await runner.RunAsync(ffmpeg, args, null, ct, workingDirectory: AppPaths.RenderDir.CreateAndReturn());
+        if (!result.Success || !File.Exists(outputPng)) throw new UserFacingException(Strings.PreviewFailed);
+    }
+
+    public async Task RenderPreviewClipAsync(RenderRequest request, double fromSeconds, double seconds, string outputMp4, CancellationToken ct)
+    {
+        var ffmpeg = tools.Require(Tool.Ffmpeg);
+        var assFile = PrepareSubtitles(request.Subtitles, ClipAssName);
+        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile, (540, 960));
+
+        List<string> args =
         [
             "-hide_banner", "-nostdin", "-y",
-            // -copyts: kare kendi zamanını korur, altyazı o anki satırı gösterir.
-            "-ss", atSeconds.ToString("0.###", CultureInfo.InvariantCulture), "-copyts",
-            "-i", request.Input,
-            "-filter_complex", BuildFilter(request.ForegroundHeight, request.CropX, assFile),
-            "-frames:v", "1", "-update", "1",
-            outputPng,
-        ], null, ct, workingDirectory: assFile is null ? null : AppPaths.RenderDir);
+            "-ss", Seconds(fromSeconds), "-t", Seconds(seconds), "-copyts", "-i", request.Input,
+        ];
+        args.AddRange(graph.ExtraInputs);
+        args.AddRange(
+        [
+            // Zaman damgaları sıfırdan başlasın ki oynatıcı baştan oynatsın.
+            "-filter_complex", graph.Filter.Replace(RenderComposer.OutputLabel, ",setpts=PTS-STARTPTS" + RenderComposer.OutputLabel),
+            "-map", RenderComposer.OutputLabel, "-map", "0:a?", "-af", "asetpts=PTS-STARTPTS",
+            "-t", Seconds(seconds),
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-c:a", "aac", "-b:a", "128k",
+            outputMp4,
+        ]);
 
-        if (!result.Success || !File.Exists(outputPng)) throw new UserFacingException(Strings.PreviewFailed);
+        var result = await runner.RunAsync(ffmpeg, args, null, ct, workingDirectory: AppPaths.RenderDir.CreateAndReturn());
+        if (!result.Success || !File.Exists(outputMp4)) throw new UserFacingException(Strings.PlaybackPreviewFailed);
     }
 
     public async Task RenderAsync(RenderRequest request, IProgress<TaskProgress> progress, CancellationToken ct)
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         var assFile = PrepareSubtitles(request.Subtitles, RenderAssName);
+        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile);
 
         // Önce geçici dosyaya yaz; yarım kalan bir çıktı asla asıl ad altında durmasın.
         var temp = Path.Combine(Path.GetDirectoryName(request.Output)!,
             Path.GetFileNameWithoutExtension(request.Output) + ".yapiliyor.mp4");
 
-        var args = new List<string>
-        {
-            "-hide_banner", "-nostdin", "-nostats", "-y",
-            "-i", request.Input,
-            "-filter_complex", BuildFilter(request.ForegroundHeight, request.CropX, assFile),
+        List<string> args = ["-hide_banner", "-nostdin", "-nostats", "-y", "-i", request.Input];
+        args.AddRange(graph.ExtraInputs);
+        args.AddRange(
+        [
+            "-filter_complex", graph.Filter,
+            "-map", RenderComposer.OutputLabel, "-map", "0:a?",
             "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
             "-c:a", "copy",
             "-progress", "pipe:1",
             temp,
-        };
+        ]);
 
         var totalUs = Math.Max(1, request.Source.Duration.TotalMicroseconds);
         progress.Report(new TaskProgress(0, string.Format(Strings.RenderProgress, 0)));
@@ -93,7 +122,7 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
 
         try
         {
-            var result = await runner.RunAsync(ffmpeg, args, OnLine, ct, workingDirectory: assFile is null ? null : AppPaths.RenderDir);
+            var result = await runner.RunAsync(ffmpeg, args, OnLine, ct, workingDirectory: AppPaths.RenderDir.CreateAndReturn());
             if (!result.Success || !File.Exists(temp))
             {
                 log.Error($"Dikey video oluşturulamadı, çıkış kodu {result.ExitCode}.");
@@ -113,5 +142,14 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
         try { if (File.Exists(file)) File.Delete(file); }
         catch (IOException ex) { log.Error("Geçici dosya silinemedi: " + file, ex); }
         catch (UnauthorizedAccessException ex) { log.Error("Geçici dosya silinemedi: " + file, ex); }
+    }
+}
+
+internal static class DirectoryExtensions
+{
+    public static string CreateAndReturn(this string directory)
+    {
+        Directory.CreateDirectory(directory);
+        return directory;
     }
 }

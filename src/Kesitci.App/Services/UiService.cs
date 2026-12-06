@@ -41,11 +41,18 @@ public sealed class UiService(IAppLog log, SettingsService settings)
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
     }
 
-    public SettingsResult ShowSettings(int updateSizeMb)
+    public string? PickImageFile(string title)
     {
-        var window = new SettingsWindow(settings, this, updateSizeMb) { Owner = Owner };
+        var dialog = new OpenFileDialog { Title = title, Filter = Strings.ImageFilter };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
+    public SettingsResult ShowSettings(int updateSizeMb, bool modelInstalled, int modelSizeMb)
+    {
+        var window = new SettingsWindow(settings, this, updateSizeMb, modelInstalled, modelSizeMb) { Owner = Owner };
         if (window.ShowDialog() != true) return SettingsResult.Cancelled;
-        return window.UpdateToolsRequested ? SettingsResult.UpdateTools : SettingsResult.Saved;
+        if (window.UpdateToolsRequested) return SettingsResult.UpdateTools;
+        return window.DownloadModelRequested ? SettingsResult.DownloadModel : SettingsResult.Saved;
     }
 
     public bool TrySetClipboard(string text)
@@ -117,7 +124,7 @@ public sealed class UiService(IAppLog log, SettingsService settings)
     }
 }
 
-public enum SettingsResult { Cancelled, Saved, UpdateTools }
+public enum SettingsResult { Cancelled, Saved, UpdateTools, DownloadModel }
 
 /// <summary>Uygulamanın kendi geçici dosyaları (önizleme kareleri).</summary>
 public static class TempFiles

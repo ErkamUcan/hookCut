@@ -153,14 +153,14 @@
         </Grid.ColumnDefinitions>
 
         <DockPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
-            <CheckBox DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="17" IsChecked="{Binding SubtitlesEnabled}"
-                      IsEnabled="{Binding IsIdle}" Content="{x:Static core:Strings.SubtitlesEnable}" />
             <TextBlock Style="{StaticResource PageTitle}" Margin="0" Text="{x:Static core:Strings.LookTitle}" />
         </DockPanel>
 
         <!-- Sol: dikey sonucun birebir önizlemesi (ffmpeg ile çizilir) -->
         <DockPanel Grid.Row="1" Grid.Column="0">
             <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" MinWidth="104"
+                        Content="{Binding PlaybackButtonText}" Command="{Binding TogglePlaybackCommand}" />
                 <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="13"
                            Foreground="{StaticResource TextSecondary}" Text="{Binding LookPreviewTimeText}" />
                 <Slider VerticalAlignment="Center" Minimum="0" Maximum="{Binding LookDuration}" SmallChange="0.5" LargeChange="5"
@@ -172,98 +172,110 @@
                 <Viewbox Stretch="Uniform">
                     <Grid Width="1080" Height="1920">
                         <Image Source="{Binding LookPreviewImage}" Stretch="Fill" />
+                        <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Fill"
+                                      MediaEnded="Player_MediaEnded" MediaFailed="Player_MediaFailed"
+                                      Visibility="{Binding IsPlayingPreview, Converter={StaticResource BoolToVisibility}}" />
+                        <Border Background="#C0000000" CornerRadius="20" Padding="40,24" HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding IsPreparingPlayback, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{x:Static core:Strings.PlaybackPreparing}" FontSize="48" Foreground="White" />
+                        </Border>
                     </Grid>
                 </Viewbox>
             </Border>
         </DockPanel>
 
-        <!-- Sağ: altyazı -->
-        <Grid Grid.Row="1" Grid.Column="2">
-            <!-- Altyazı kapalı -->
-            <TextBlock FontSize="16" TextWrapping="Wrap" VerticalAlignment="Top" Text="{Binding TranscribeHintText}">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding SubtitlesEnabled}" Value="False">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-
-            <!-- Altyazı açık ama henüz yazıya dökülmedi -->
-            <Border VerticalAlignment="Top">
-                <Border.Style>
-                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding SubtitlesEnabled}" Value="True" />
-                                    <Condition Binding="{Binding HasSubtitleDocument}" Value="False" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter Property="Visibility" Value="Visible" />
-                            </MultiDataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
-                <StackPanel>
-                    <TextBlock Style="{StaticResource HintText}" FontSize="16" TextWrapping="Wrap" Text="{Binding TranscribeHintText}" />
-                    <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,18,0,0"
-                            Content="{x:Static core:Strings.TranscribeButton}" Command="{Binding TranscribeCommand}" />
-                </StackPanel>
-            </Border>
-
-            <!-- Altyazı hazır: satırlar, stil, terimler -->
-            <TabControl>
-                <TabControl.Style>
-                    <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding SubtitlesEnabled}" Value="True" />
-                                    <Condition Binding="{Binding HasSubtitleDocument}" Value="True" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter Property="Visibility" Value="Visible" />
-                            </MultiDataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TabControl.Style>
-
-                <TabItem Header="{x:Static core:Strings.TabLines}">
-                    <DockPanel Margin="0,10,0,0">
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="13"
-                                    Content="{x:Static core:Strings.Retranscribe}" Command="{Binding RetranscribeCommand}" />
-                            <TextBlock Style="{StaticResource HintText}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"
-                                       Text="{x:Static core:Strings.LinesHint}" />
-                        </DockPanel>
-                        <ListBox x:Name="LinesList" ItemsSource="{Binding SubtitleLines}" SelectedItem="{Binding SelectedSubtitleLine}"
-                                 ItemTemplate="{StaticResource LineTemplate}" Background="Transparent" BorderThickness="0"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="ListBoxItem">
-                                                <ContentPresenter />
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <EventSetter Event="PreviewGotKeyboardFocus" Handler="LineItem_Activated" />
-                                    <EventSetter Event="PreviewMouseLeftButtonDown" Handler="LineItem_Activated" />
+        <!-- Sağ: altyazı ve katmanlar (hepsi kanal şablonu olarak hatırlanır) -->
+        <TabControl Grid.Row="1" Grid.Column="2">
+            <TabItem Header="{x:Static core:Strings.TabSubtitles}">
+                <DockPanel Margin="0,10,0,0">
+                    <CheckBox DockPanel.Dock="Top" FontSize="17" Margin="0,0,0,10" IsChecked="{Binding SubtitlesEnabled}"
+                              IsEnabled="{Binding IsIdle}" Content="{x:Static core:Strings.SubtitlesEnable}" />
+                    <Grid>
+                        <!-- Altyazı kapalı -->
+                        <TextBlock FontSize="15" TextWrapping="Wrap" VerticalAlignment="Top" Text="{Binding TranscribeHintText}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SubtitlesEnabled}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
                                 </Style>
-                            </ListBox.ItemContainerStyle>
-                        </ListBox>
-                    </DockPanel>
-                </TabItem>
+                            </TextBlock.Style>
+                        </TextBlock>
 
-                <TabItem Header="{x:Static core:Strings.TabStyle}">
+                        <!-- Açık ama henüz yazıya dökülmedi -->
+                        <StackPanel VerticalAlignment="Top">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding SubtitlesEnabled}" Value="True" />
+                                                <Condition Binding="{Binding HasSubtitleDocument}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Style="{StaticResource HintText}" FontSize="15" TextWrapping="Wrap" Text="{Binding TranscribeHintText}" />
+                            <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,18,0,0"
+                                    Content="{x:Static core:Strings.TranscribeButton}" Command="{Binding TranscribeCommand}" />
+                        </StackPanel>
+
+                        <!-- Satırlar -->
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding SubtitlesEnabled}" Value="True" />
+                                                <Condition Binding="{Binding HasSubtitleDocument}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="13"
+                                            Content="{x:Static core:Strings.Retranscribe}" Command="{Binding RetranscribeCommand}" />
+                                    <TextBlock Style="{StaticResource HintText}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Text="{x:Static core:Strings.LinesHint}" />
+                                </DockPanel>
+                                <ListBox x:Name="LinesList" ItemsSource="{Binding SubtitleLines}" SelectedItem="{Binding SelectedSubtitleLine}"
+                                         ItemTemplate="{StaticResource LineTemplate}" Background="Transparent" BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <ContentPresenter />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <EventSetter Event="PreviewGotKeyboardFocus" Handler="LineItem_Activated" />
+                                            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="LineItem_Activated" />
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                            </DockPanel>
+                        </Grid>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{x:Static core:Strings.TabStyle}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
                         <StackPanel Margin="0,0,12,0">
                             <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.StylePreset}" />
@@ -334,9 +346,157 @@
                                        Text="{x:Static core:Strings.StyleRemembered}" />
                         </StackPanel>
                     </ScrollViewer>
-                </TabItem>
+            </TabItem>
 
-                <TabItem Header="{x:Static core:Strings.TabTerms}">
+            <TabItem Header="{x:Static core:Strings.TabLogo}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                    <StackPanel Margin="0,0,12,0">
+                        <CheckBox FontSize="17" IsChecked="{Binding LogoEnabled}" Content="{x:Static core:Strings.LogoEnable}" />
+                        <DockPanel Margin="0,14,0,0">
+                            <Border DockPanel.Dock="Left" Width="120" Height="80" CornerRadius="8" Background="#2C2F36" Margin="0,0,14,0"
+                                    Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibility}}">
+                                <Image Source="{Binding LogoFile}" Stretch="Uniform" Margin="6" />
+                            </Border>
+                            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Content="{x:Static core:Strings.LogoPick}" Command="{Binding PickLogoCommand}" />
+                        </DockPanel>
+                        <TextBlock FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource WarningText}"
+                                   Text="{Binding LogoWarning}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LogoWarning}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource HintText}" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="{x:Static core:Strings.LogoHint}" />
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,16,0,6" Text="{x:Static core:Strings.LayerPosition}" />
+                        <ComboBox ItemsSource="{Binding PositionChoices}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                                  SelectedValue="{Binding LogoPosition}" MinWidth="200" HorizontalAlignment="Left" FontSize="15" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,0" Text="{x:Static core:Strings.LayerSize}" />
+                        <Slider Minimum="{Binding LogoMinSize}" Maximum="{Binding LogoMaxSize}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                Value="{Binding LogoSize, Delay=200}" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,10,0,0" Text="{x:Static core:Strings.LogoOpacity}" />
+                        <Slider Minimum="20" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="5"
+                                Value="{Binding LogoOpacity, Delay=200}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{x:Static core:Strings.TabFrame}">
+                <DockPanel Margin="0,10,0,0">
+                    <CheckBox DockPanel.Dock="Top" FontSize="17" IsChecked="{Binding FrameEnabled}" Content="{x:Static core:Strings.FrameEnable}" />
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource HintText}" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="{x:Static core:Strings.FrameHint}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                        <ItemsControl ItemsSource="{Binding FrameItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:AssetItem}">
+                                    <Button Cursor="Hand" Margin="0,0,12,12" Width="104"
+                                            Command="{Binding DataContext.SelectFrameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding Key}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <StackPanel>
+                                                    <Border x:Name="Box" Width="104" Height="160" CornerRadius="8" BorderThickness="3"
+                                                            BorderBrush="Transparent" Background="#3A4A5E" ClipToBounds="True">
+                                                        <Grid>
+                                                            <TextBlock Text="+" FontSize="40" Foreground="#A3A8B3" HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center" />
+                                                            <Image Source="{Binding Thumbnail}" Stretch="Fill" />
+                                                        </Grid>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" FontSize="12" Margin="0,4,0,0" TextAlignment="Center"
+                                                               TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" />
+                                                </StackPanel>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                                    </DataTrigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Box" Property="Opacity" Value="0.85" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{x:Static core:Strings.TabSubscribe}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                    <StackPanel Margin="0,0,12,0">
+                        <CheckBox FontSize="17" IsChecked="{Binding SubscribeEnabled}" Content="{x:Static core:Strings.SubscribeEnable}" />
+                        <ItemsControl ItemsSource="{Binding SubscribeItems}" Margin="0,12,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:AssetItem}">
+                                    <Button Cursor="Hand" Margin="0,0,12,12"
+                                            Command="{Binding DataContext.SelectSubscribeStyleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding Key}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <StackPanel>
+                                                    <Border x:Name="Box" Width="175" Height="60" CornerRadius="8" BorderThickness="3"
+                                                            BorderBrush="Transparent" Background="#3A4A5E">
+                                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" FontSize="12" Margin="0,4,0,0" TextAlignment="Center"
+                                                               Foreground="{StaticResource TextSecondary}" />
+                                                </StackPanel>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                                    </DataTrigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Box" Property="Opacity" Value="0.85" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,6,0,6" Text="{x:Static core:Strings.SubscribeWhen}" />
+                        <ComboBox ItemsSource="{Binding TimingChoices}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                                  SelectedValue="{Binding SubscribeTiming}" MinWidth="200" HorizontalAlignment="Left" FontSize="15" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,6" Text="{x:Static core:Strings.LayerPosition}" />
+                        <ComboBox ItemsSource="{Binding PositionChoices}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                                  SelectedValue="{Binding SubscribePosition}" MinWidth="200" HorizontalAlignment="Left" FontSize="15" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,0" Text="{x:Static core:Strings.LayerSize}" />
+                        <Slider Minimum="{Binding SubscribeMinSize}" Maximum="{Binding SubscribeMaxSize}" IsSnapToTickEnabled="True"
+                                TickFrequency="1" Value="{Binding SubscribeSize, Delay=200}" />
+                        <DockPanel Margin="0,10,0,0">
+                            <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"
+                                    Content="{x:Static core:Strings.SubscribeShow}" Command="{Binding ShowSubscribeInPreviewCommand}" />
+                            <TextBlock Style="{StaticResource HintText}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Text="{x:Static core:Strings.SubscribeHint}" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{x:Static core:Strings.TabTerms}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
                         <StackPanel Margin="0,0,12,0">
                             <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.TermsTitle}" />
@@ -381,9 +541,8 @@
                                     Content="{x:Static core:Strings.OpenCorrectionsFile}" Command="{Binding OpenCorrectionsFileCommand}" />
                         </StackPanel>
                     </ScrollViewer>
-                </TabItem>
-            </TabControl>
-        </Grid>
+            </TabItem>
+        </TabControl>
 
         <Grid Grid.Row="2" Grid.ColumnSpan="3" Margin="0,16,0,0">
             <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" VerticalAlignment="Center"

@@ -174,6 +174,82 @@ public static class Strings
     public const string PreviewMoment = "Önizleme anı";
     public const string NoSubtitleLines = "Gösterilecek altyazı satırı yok; video altyazısız oluşturulacak.";
 
+    public const string PlaybackPreviewFailed = "Oynatma önizlemesi hazırlanamadı.";
+
+    // Görünüm: logo, çerçeve, abone ol, oynatma
+    public const string TabSubtitles = "Altyazı";
+    public const string TabLogo = "Logo";
+    public const string TabFrame = "Çerçeve";
+    public const string TabSubscribe = "Abone ol";
+    public const string PositionTopLeft = "Sol üst";
+    public const string PositionTopCenter = "Orta üst";
+    public const string PositionTopRight = "Sağ üst";
+    public const string PositionCenter = "Orta";
+    public const string PositionBottomLeft = "Sol alt";
+    public const string PositionBottomCenter = "Orta alt";
+    public const string PositionBottomRight = "Sağ alt";
+    public const string LayerPosition = "Konum";
+    public const string LayerSize = "Boyut";
+    public const string LogoEnable = "Logo ekle";
+    public const string LogoPick = "Logo seç...";
+    public const string LogoChange = "Başka logo seç...";
+    public const string LogoPickTitle = "Logo ya da resim seç";
+    public const string LogoHint =
+        "İpucu: arka planı şeffaf bir PNG kullan. Şeffaf olmayan resim videoda beyaz/renkli bir kutu gibi görünür.";
+    public const string LogoNotTransparent =
+        "Bu resmin arka planı şeffaf değil, videoda kutu gibi görünecek. Arka planı şeffaf (PNG) bir logo kullanman önerilir.";
+    public const string LogoOpacity = "Saydamlık";
+    public const string LogoFailed = "Resim eklenemedi. Dosya bozuk ya da desteklenmeyen bir biçimde olabilir.";
+    public const string ImageFilter = "Resimler|*.png;*.jpg;*.jpeg;*.webp;*.bmp|Tüm dosyalar|*.*";
+    public const string FrameEnable = "Çerçeve ekle";
+    public const string FrameCustom = "Kendi çerçevem...";
+    public const string FramePickTitle = "Çerçeve resmi seç (1080x1920, ortası şeffaf PNG)";
+    public const string FrameHint = "Kendi çerçeveni kullanacaksan: 1080x1920 boyutunda, ortası şeffaf bir PNG.";
+    public const string SubscribeEnable = "Abone ol animasyonu ekle";
+    public const string SubscribeWhen = "Ne zaman görünsün";
+    public const string SubscribeAtStart = "Başta";
+    public const string SubscribeAtEnd = "Sonda";
+    public const string SubscribeBoth = "Başta ve sonda";
+    public const string SubscribeShow = "Önizlemede göster";
+    public const string SubscribeHint = "Animasyon 3 saniye sürer. Görmek için \"Önizlemede göster\" ya da \"Oynat\".";
+    public const string PlayPreview = "▶ Oynat";
+    public const string StopPreview = "■ Durdur";
+    public const string PlaybackPreparing = "Önizleme hazırlanıyor...";
+
+    // Ayarlar: dil, model, hakkında
+    public const string SettingsLanguage = "Konuşma dili (altyazı)";
+    public const string SettingsLanguageHint = "Konuşmacının dili. Genelde Türkçe; tamamen Arapça bir kayıt için Arapça seç.";
+    public const string LanguageTurkish = "Türkçe";
+    public const string LanguageArabic = "Arapça";
+    public const string LanguageEnglish = "İngilizce";
+    public const string LanguageAuto = "Otomatik algıla";
+    public const string SettingsModel = "Konuşma tanıma modeli (altyazı için)";
+    public const string SettingsModelInstalled = "Kurulu ✓ — altyazı internetsiz çalışır.";
+    public const string SettingsModelMissing = "Kurulu değil. İlk altyazıda indirilir ya da şimdi indirebilirsin.";
+    public const string SettingsModelDownload = "Şimdi indir ({0} MB)";
+    public const string ModelInstalled = "Konuşma tanıma modeli kuruldu.";
+    public const string AboutButton = "Hakkında ve lisanslar";
+    public const string FinishWithoutText = "Metinsiz bitir →";
+    public const string FinishWithoutTextHint = "Gemini metni olmadan bitir; klasör kod adıyla kalır.";
+
+    public const string AboutVersion = "Sürüm {0}";
+    public const string AboutUsageNote =
+        "Kesitçi'yi kendi videoların ya da kullanma iznin olan içerikler için kullan. Başkasına ait videoları indirmek ve " +
+        "yayımlamak YouTube kurallarına ve telif haklarına aykırı olabilir.";
+    public const string AboutLicensesTitle = "Kullanılan ücretsiz yazılımlar ve lisansları";
+    public const string AboutLicenses =
+        "• ffmpeg / ffprobe — GPL (BtbN derlemesi, ilk açılışta resmi GitHub sayfasından indirilir)\n" +
+        "• yt-dlp — Unlicense (kamu malı)\n" +
+        "• Deno — MIT\n" +
+        "• whisper.cpp ve Whisper.net — MIT\n" +
+        "• Whisper large-v3-turbo modeli (OpenAI) — MIT\n" +
+        "• Yazı tipleri: Montserrat, Poppins, Bebas Neue, Anton, Abril Fatface, Amiri — SIL Open Font License 1.1\n" +
+        "• Microsoft Visual C++ çalışma zamanı — Microsoft'un dağıtılabilir bileşeni\n" +
+        "• .NET, WPF — MIT\n" +
+        "• CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection — MIT\n" +
+        "• CliWrap — MIT\n\n" +
+        "Çerçeveler ve abone ol animasyonları uygulamanın kendisi tarafından çizilir.";
+
     // Adım 3
     public const string Step3Title = "Gemini metnini yapıştır";
     public const string CopyMinutesButton = "Dakikaları kopyala";

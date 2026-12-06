@@ -19,6 +19,9 @@ public sealed class ClipState
 
     /// <summary>Altyazı açıksa dikey videoya yakılır; satırlar klasördeki altyazi.json'da.</summary>
     public bool SubtitlesEnabled { get; set; }
+
+    /// <summary>Kullanıcı kesiti bitirdi (metinle ya da metinsiz); açılışta "yarım kalan" diye önerilmez.</summary>
+    public bool Finished { get; set; }
     public string? SubtitleFile { get; set; }
 }
 

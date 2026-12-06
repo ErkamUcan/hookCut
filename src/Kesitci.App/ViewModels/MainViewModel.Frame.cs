@@ -157,8 +157,9 @@ public sealed partial class MainViewModel
         if (File.Exists(output) && !_ui.Confirm(Strings.RenderOverwriteQuestion)) return Task.CompletedTask;
 
         var cropX = (int)Math.Round(CropX);
+        StopPlayback();
         SaveSubtitlesIfDirty();
-        var request = new RenderRequest(clip.HorizontalPath, output, _sourceInfo!, ForegroundHeight, cropX, BuildAss());
+        var request = new RenderRequest(clip.HorizontalPath, output, _sourceInfo!, ForegroundHeight, cropX, BuildAss(), BuildLayers());
 
         return RunOperationAsync(async ct =>
         {

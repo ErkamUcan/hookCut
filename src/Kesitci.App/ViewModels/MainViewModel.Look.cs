@@ -138,6 +138,7 @@ public sealed partial class MainViewModel
     {
         var clip = _clip!;
         LoadStyle(_settings.Current.SubtitleStyle);
+        LoadLayers(_settings.Current.Layers);
         SetDocument(LoadSubtitleDocument(clip));
         SubtitlesEnabled = clip.State.SubtitlesEnabled;
         LookDuration = Math.Max(1, _sourceInfo!.Duration.TotalSeconds);
@@ -152,6 +153,7 @@ public sealed partial class MainViewModel
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private void BackToFrameFromLook()
     {
+        StopPlayback();
         SaveSubtitlesIfDirty();
         Step = Step.Frame;
     }
@@ -247,7 +249,8 @@ public sealed partial class MainViewModel
             try
             {
                 if (needsModel) await _transcriber.InstallModelAsync(CreateProgress(), ct);
-                var document = await _transcriber.TranscribeAsync(clip.HorizontalPath, CreateProgress(), ct);
+                var document = await _transcriber.TranscribeAsync(clip.HorizontalPath, _settings.Current.SubtitleLanguage,
+                    CreateProgress(), ct);
                 SetDocument(document);
                 SaveSubtitles();
                 SubtitlesEnabled = true;
@@ -365,7 +368,8 @@ public sealed partial class MainViewModel
 
         _lookPreviewCts?.Cancel();
         var cts = _lookPreviewCts = new CancellationTokenSource();
-        var request = new RenderRequest(_clip.HorizontalPath, "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss());
+        var request = new RenderRequest(_clip.HorizontalPath, "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
+            BuildLayers());
         var png = TempFiles.NewPath(".png");
         try
         {
@@ -394,6 +398,69 @@ public sealed partial class MainViewModel
             try { File.Delete(png); }
             catch (IOException) { }
         }
+    }
+
+    // ---- Oynatma önizlemesi (altyazı ve katmanlarla, sesli) ----
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlaybackButtonText), nameof(IsPlayingPreview))]
+    private Uri? _lookPlaybackUri;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlaybackButtonText))]
+    private bool _isPreparingPlayback;
+
+    private CancellationTokenSource? _playbackCts;
+
+    public bool IsPlayingPreview => LookPlaybackUri is not null;
+    public string PlaybackButtonText => IsPlayingPreview || IsPreparingPlayback ? Strings.StopPreview : Strings.PlayPreview;
+
+    /// <summary>Önizleme anından başlayan ~10 sn'lik küçük bir klip hazırlayıp oynatır; tekrar basılınca durdurur.</summary>
+    [RelayCommand]
+    private async Task TogglePlayback()
+    {
+        if (IsPlayingPreview || IsPreparingPlayback)
+        {
+            StopPlayback();
+            return;
+        }
+        if (IsBusy || _clip is null || _sourceInfo is null) return;
+
+        SaveSubtitlesIfDirty();
+        var cts = _playbackCts = new CancellationTokenSource();
+        var from = Math.Max(0, LookPreviewSeconds - 0.3);
+        var seconds = Math.Min(10, LookDuration - from);
+        if (seconds < 0.5) (from, seconds) = (Math.Max(0, LookDuration - 10), Math.Min(10, LookDuration));
+        var output = TempFiles.NewPath(".mp4");
+        var request = new RenderRequest(_clip.HorizontalPath, "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
+            BuildLayers());
+
+        IsPreparingPlayback = true;
+        try
+        {
+            await _render.RenderPreviewClipAsync(request, from, seconds, output, cts.Token);
+            if (!cts.IsCancellationRequested && Step == Step.Look) LookPlaybackUri = new Uri(output);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (UserFacingException ex)
+        {
+            _log.Error("Oynatma önizlemesi hazırlanamadı.", ex);
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsPreparingPlayback = false;
+            if (_playbackCts == cts) _playbackCts = null;
+            cts.Dispose();
+        }
+    }
+
+    public void StopPlayback()
+    {
+        _playbackCts?.Cancel();
+        LookPlaybackUri = null;
     }
 
     /// <summary>Video üretimi bittikten sonra altyazıyı .srt olarak da kesit klasörüne yazar.</summary>

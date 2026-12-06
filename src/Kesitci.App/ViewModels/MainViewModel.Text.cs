@@ -2,6 +2,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kesitci.Core;
+using Kesitci.Core.Clips;
 using Kesitci.Core.Infrastructure;
 using Kesitci.Core.Text;
 
@@ -108,6 +109,17 @@ public sealed partial class MainViewModel
             return;
         }
 
+        EnterDone(clip);
+    }
+
+    /// <summary>Metin adımı isteğe bağlı: klasör kod adıyla kalır.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private void FinishWithoutText() => EnterDone(_clip!);
+
+    private void EnterDone(Clip clip)
+    {
+        clip.State.Finished = true;
+        TrySaveClipState();
         DoneFolderName = Path.GetFileName(clip.Folder);
         CongratsText = Strings.Congrats[Random.Shared.Next(Strings.Congrats.Length)];
         Step = Step.Done;

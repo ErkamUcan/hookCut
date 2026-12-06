@@ -60,9 +60,12 @@ public static class AssBuilder
                 continue;
             }
 
+            // Konuşma Arapça yazıya döküldüyse (dil ayarı) satır Arapça yazı tipiyle çizilir.
+            var styleName = ContainsArabic(line.Text) ? "Arapca" : "Ana";
+
             if (!style.HighlightCurrentWord)
             {
-                sb.AppendLine(Dialogue(line.Start, end, "Ana", Compose(line, -1, style, highlight)));
+                sb.AppendLine(Dialogue(line.Start, end, styleName, Compose(line, -1, style, highlight)));
                 continue;
             }
 
@@ -72,7 +75,7 @@ public static class AssBuilder
                 var from = w == 0 ? line.Start : line.Words[w].Start;
                 var to = w == line.Words.Count - 1 ? end : line.Words[w + 1].Start;
                 if (to <= from) continue;
-                sb.AppendLine(Dialogue(from, to, "Ana", Compose(line, w, style, highlight)));
+                sb.AppendLine(Dialogue(from, to, styleName, Compose(line, w, style, highlight)));
             }
         }
 
@@ -92,7 +95,7 @@ public static class AssBuilder
         for (var w = 0; w < line.Words.Count; w++)
         {
             var word = line.Words[w];
-            var text = Escape(style.Uppercase ? word.Text.ToUpper(Turkish) : word.Text);
+            var text = Escape(style.Uppercase && !ContainsArabic(word.Text) ? word.Text.ToUpper(Turkish) : word.Text);
             var tags = "";
             if (word.Emphasized) tags = $"\\c{highlight}&\\fscx115\\fscy115";
             else if (w == current) tags = $"\\c{highlight}&";
@@ -100,6 +103,8 @@ public static class AssBuilder
         }
         return string.Join(' ', parts);
     }
+
+    public static bool ContainsArabic(string text) => text.Any(c => c is >= '\u0600' and <= '\u06FF' or >= '\uFB50' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFF');
 
     /// <summary>ASS'te özel anlamı olan karakterler metinden temizlenir.</summary>
     public static string Escape(string text) =>

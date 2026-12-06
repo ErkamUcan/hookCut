@@ -54,6 +54,9 @@
                     Content="{x:Static core:Strings.BackToFrameButton}" Command="{Binding BackToFrameCommand}" />
             <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Content="{x:Static core:Strings.SaveButton}"
                     Command="{Binding SaveCommand}" />
+            <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Content="{x:Static core:Strings.FinishWithoutText}" Command="{Binding FinishWithoutTextCommand}"
+                    ToolTip="{x:Static core:Strings.FinishWithoutTextHint}" />
         </Grid>
     </Grid>
 </UserControl>

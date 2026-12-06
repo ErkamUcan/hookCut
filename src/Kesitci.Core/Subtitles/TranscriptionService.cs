@@ -13,7 +13,8 @@ public interface ITranscriptionService
     Task InstallModelAsync(IProgress<TaskProgress> progress, CancellationToken ct);
 
     /// <summary>Videonun konuşmasını yazıya döker; düzeltmeleri uygular ve satırlara böler.</summary>
-    Task<SubtitleDocument> TranscribeAsync(string video, IProgress<TaskProgress> progress, CancellationToken ct);
+    /// <param name="language">"tr", "ar", "en" ya da "auto".</param>
+    Task<SubtitleDocument> TranscribeAsync(string video, string language, IProgress<TaskProgress> progress, CancellationToken ct);
 }
 
 /// <param name="selfExe">Yazıya dökme işlemini başlatacak exe (uygulamanın kendisi; bkz. <see cref="WhisperCli"/>).</param>
@@ -57,7 +58,7 @@ public sealed class TranscriptionService(IToolLocator tools, ProcessRunner runne
         }
     }
 
-    public async Task<SubtitleDocument> TranscribeAsync(string video, IProgress<TaskProgress> progress, CancellationToken ct)
+    public async Task<SubtitleDocument> TranscribeAsync(string video, string language, IProgress<TaskProgress> progress, CancellationToken ct)
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         Directory.CreateDirectory(AppPaths.TempDir);
@@ -73,13 +74,15 @@ public sealed class TranscriptionService(IToolLocator tools, ProcessRunner runne
                 ["-hide_banner", "-nostdin", "-y", "-i", video, "-vn", "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wav], null, ct);
             if (!extract.Success || !File.Exists(wav)) throw new UserFacingException(Strings.TranscribeFailed);
 
-            await File.WriteAllTextAsync(promptFile, SubtitleTerms.BuildPrompt(terms.LoadTerms()), new UTF8Encoding(false), ct);
+            // Terim listesi Türkçe; başka dilde ipucu yanlış alfabeye çekebilir.
+            var prompt = language is "tr" or WhisperCli.AutoLanguage ? SubtitleTerms.BuildPrompt(terms.LoadTerms()) : "";
+            await File.WriteAllTextAsync(promptFile, prompt, new UTF8Encoding(false), ct);
 
             // Önce ekran kartıyla (varsa), olmazsa yalnızca işlemciyle.
-            if (!await RunWhisperAsync(wav, promptFile, output, cpuOnly: false, progress, ct))
+            if (!await RunWhisperAsync(wav, promptFile, output, language, cpuOnly: false, progress, ct))
             {
                 log.Info("Yazıya dökme ekran kartıyla başarısız oldu, işlemciyle yeniden deneniyor.");
-                if (!await RunWhisperAsync(wav, promptFile, output, cpuOnly: true, progress, ct))
+                if (!await RunWhisperAsync(wav, promptFile, output, language, cpuOnly: true, progress, ct))
                     throw new UserFacingException(Strings.TranscribeFailed);
             }
 
@@ -115,10 +118,10 @@ public sealed class TranscriptionService(IToolLocator tools, ProcessRunner runne
         lock (lines) return WordTiming.ParseSilences(lines);
     }
 
-    private async Task<bool> RunWhisperAsync(string wav, string promptFile, string output, bool cpuOnly,
+    private async Task<bool> RunWhisperAsync(string wav, string promptFile, string output, string language, bool cpuOnly,
         IProgress<TaskProgress> progress, CancellationToken ct)
     {
-        List<string> args = [WhisperCli.Command, wav, ModelPath, promptFile, output];
+        List<string> args = [WhisperCli.Command, wav, ModelPath, promptFile, output, WhisperCli.LanguageFlag, language];
         if (cpuOnly) args.Add(WhisperCli.CpuFlag);
 
         progress.Report(new TaskProgress(0, string.Format(Strings.Transcribing, 0)));

@@ -211,7 +211,7 @@ public sealed partial class MainViewModel
         try
         {
             var clip = _folders.Load(folder);
-            if (clip.HasText) return;
+            if (clip.HasText || clip.State.Finished) return;
             _resumeFolder = folder;
             ResumeName = Path.GetFileName(folder);
         }

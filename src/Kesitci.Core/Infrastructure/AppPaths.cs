@@ -2,7 +2,7 @@ namespace Kesitci.Core.Infrastructure;
 
 public static class AppPaths
 {
-    private static string LocalRoot =>
+    public static string LocalRoot =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kesitci");
 
     public static string ToolsDir => Path.Combine(LocalRoot, "tools");

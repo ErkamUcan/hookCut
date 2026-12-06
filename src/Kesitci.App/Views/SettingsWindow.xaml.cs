@@ -15,7 +15,20 @@ public partial class SettingsWindow : Window
     /// <summary>Kullanıcı "Araçları güncelle"ye bastıysa true; güncelleme ana pencerede ilerleme çubuğuyla yapılır.</summary>
     public bool UpdateToolsRequested { get; private set; }
 
-    public SettingsWindow(SettingsService settings, UiService ui, int updateSizeMb)
+    /// <summary>Kullanıcı "Modeli indir"e bastıysa true; indirme ana pencerede ilerleme çubuğuyla yapılır.</summary>
+    public bool DownloadModelRequested { get; private set; }
+
+    public sealed record LanguageChoice(string Code, string Name);
+
+    public static readonly IReadOnlyList<LanguageChoice> Languages =
+    [
+        new("tr", Strings.LanguageTurkish),
+        new("ar", Strings.LanguageArabic),
+        new("en", Strings.LanguageEnglish),
+        new("auto", Strings.LanguageAuto),
+    ];
+
+    public SettingsWindow(SettingsService settings, UiService ui, int updateSizeMb, bool modelInstalled, int modelSizeMb)
     {
         _settings = settings;
         _ui = ui;
@@ -26,7 +39,22 @@ public partial class SettingsWindow : Window
         ZoomSlider.Value = _draft.ForegroundHeight;
         TagsBox.Text = _draft.FixedTags;
         UpdateHint.Text = string.Format(Strings.SettingsUpdateToolsHint, updateSizeMb);
+
+        LanguageBox.ItemsSource = Languages;
+        LanguageBox.SelectedValue = Languages.Any(l => l.Code == _draft.SubtitleLanguage) ? _draft.SubtitleLanguage : "tr";
+
+        ModelStatus.Text = modelInstalled ? Strings.SettingsModelInstalled : Strings.SettingsModelMissing;
+        ModelButton.Content = string.Format(Strings.SettingsModelDownload, modelSizeMb);
+        ModelButton.Visibility = modelInstalled ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private void DownloadModel_Click(object sender, RoutedEventArgs e)
+    {
+        DownloadModelRequested = true;
+        Save_Click(sender, e);
+    }
+
+    private void About_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
 
     private void UpdateTools_Click(object sender, RoutedEventArgs e)
     {
@@ -58,6 +86,7 @@ public partial class SettingsWindow : Window
     {
         _draft.ForegroundHeight = (int)ZoomSlider.Value;
         _draft.FixedTags = TagsBox.Text.Trim();
+        _draft.SubtitleLanguage = LanguageBox.SelectedValue as string ?? "tr";
         _settings.Save(_draft);
         DialogResult = true;
     }

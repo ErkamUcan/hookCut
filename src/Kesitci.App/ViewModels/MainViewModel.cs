@@ -87,6 +87,7 @@ public sealed partial class MainViewModel : ObservableObject
             item.IsDone = item.Number < index;
         }
         if (value == Step.Clip) EnsurePreview();
+        if (value != Step.Look) StopPlayback();
     }
 
     // ---- Uzun işlem durumu ----
@@ -96,7 +97,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DownloadCommand), nameof(RenderCommand), nameof(SaveCommand), nameof(OpenExistingFolderCommand),
         nameof(ResumeCommand), nameof(BackToFrameCommand), nameof(OpenSettingsCommand), nameof(InstallToolsCommand),
         nameof(CheckToolsCommand), nameof(BackToClipCommand), nameof(PickLocalVideoCommand), nameof(TranscribeCommand),
-        nameof(RetranscribeCommand), nameof(ContinueToLookCommand), nameof(BackToFrameFromLookCommand))]
+        nameof(RetranscribeCommand), nameof(ContinueToLookCommand), nameof(BackToFrameFromLookCommand),
+        nameof(FinishWithoutTextCommand))]
     private bool _isBusy;
 
     public bool IsIdle => !IsBusy;
@@ -251,12 +253,19 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task OpenSettings()
     {
         var oldHeight = _settings.Current.ForegroundHeight;
-        var result = _ui.ShowSettings(_installer.ApproximateSizeMb(UpdatableTools(_tools.FindMissing())));
+        var result = _ui.ShowSettings(_installer.ApproximateSizeMb(UpdatableTools(_tools.FindMissing())),
+            _transcriber.IsModelInstalled, _transcriber.ModelSizeMb);
         if (result == SettingsResult.Cancelled) return;
 
         if (IsFrameStep && oldHeight != _settings.Current.ForegroundHeight)
             ApplyForegroundHeight(_settings.Current.ForegroundHeight);
         if (result == SettingsResult.UpdateTools) await UpdateTools();
+        if (result == SettingsResult.DownloadModel)
+            await RunOperationAsync(async ct =>
+            {
+                await _transcriber.InstallModelAsync(CreateProgress(), ct);
+                ShowInfo(Strings.ModelInstalled);
+            });
     }
 
     [RelayCommand]
