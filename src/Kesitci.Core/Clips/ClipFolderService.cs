@@ -166,6 +166,13 @@ public sealed partial class ClipFolderService(IAppLog log) : IClipFolderService
                 renames.Add((clip.VerticalPath!, Path.Combine(clip.Folder, newVertical), () => clip.State.VerticalFile = newVertical));
         }
 
+        if (clip.SubtitlePath is { } srt && File.Exists(srt))
+        {
+            var newSrt = baseName + ".srt";
+            if (clip.State.SubtitleFile != newSrt)
+                renames.Add((srt, Path.Combine(clip.Folder, newSrt), () => clip.State.SubtitleFile = newSrt));
+        }
+
         foreach (var (from, to, _) in renames)
             if (File.Exists(to) && !SamePath(from, to))
                 return string.Format(Strings.TargetFileExists, Path.GetFileName(to));

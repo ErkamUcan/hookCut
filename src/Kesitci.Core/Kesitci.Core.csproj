@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -8,6 +8,17 @@
 
   <ItemGroup>
     <PackageReference Include="CliWrap" Version="3.10.5" />
+    <!-- Altyazı: Whisper (CPU + ekran kartı için Vulkan + AVX'siz eski işlemciler). Yüklenecek olan çalışırken seçilir. -->
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.NoAvx" Version="1.9.1" />
+  </ItemGroup>
+
+  <!-- Altyazı yazı tipleri (OFL lisanslı, lisans metinleri yanlarında). Çalışırken ffmpeg için diske açılır. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\*.ttf" LogicalName="Kesitci.Core.Fonts.%(Filename)%(Extension)" />
+    <None Include="Fonts\OFL-*.txt" />
   </ItemGroup>
 
 </Project>

@@ -71,7 +71,7 @@
             <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" VerticalAlignment="Center"
                     Content="{x:Static core:Strings.BackButton}" Command="{Binding BackToClipCommand}" />
             <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center"
-                    Content="{x:Static core:Strings.RenderButton}" Command="{Binding RenderCommand}" />
+                    Content="{x:Static core:Strings.ContinueButton}" Command="{Binding ContinueToLookCommand}" />
         </Grid>
     </Grid>
 </UserControl>

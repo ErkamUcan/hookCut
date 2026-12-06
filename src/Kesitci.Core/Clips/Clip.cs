@@ -16,6 +16,10 @@ public sealed class ClipState
     public string HorizontalFile { get; set; } = "";
     public string? VerticalFile { get; set; }
     public string? TextFile { get; set; }
+
+    /// <summary>Altyazı açıksa dikey videoya yakılır; satırlar klasördeki altyazi.json'da.</summary>
+    public bool SubtitlesEnabled { get; set; }
+    public string? SubtitleFile { get; set; }
 }
 
 public sealed class Clip(string folder, ClipState state)
@@ -27,6 +31,8 @@ public sealed class Clip(string folder, ClipState state)
     public string HorizontalPath => Path.Combine(Folder, State.HorizontalFile);
     public string? VerticalPath => State.VerticalFile is null ? null : Path.Combine(Folder, State.VerticalFile);
     public string? TextPath => State.TextFile is null ? null : Path.Combine(Folder, State.TextFile);
+    public string? SubtitlePath => State.SubtitleFile is null ? null : Path.Combine(Folder, State.SubtitleFile);
+    public string SubtitleDataPath => Path.Combine(Folder, Subtitles.SubtitleDocument.FileName);
 
     /// <summary>Aynı kaynaktan alınan kesitleri tanımak için: YouTube linki ya da yerel dosya yolu.</summary>
     public string SourceKey => State.Link.Length > 0 ? State.Link : State.SourceFile ?? "";

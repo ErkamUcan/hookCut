@@ -17,9 +17,17 @@ public sealed class AppSettings
     public string? LastCropLink { get; set; }
     public double? LastCropCenter { get; set; }
 
+    /// <summary>Altyazı görünümü (kanal şablonu): son seçilen stil sonraki videolarda da kullanılır.</summary>
+    public Subtitles.SubtitleStyle SubtitleStyle { get; set; } = new();
+
     public string EffectiveOutputRoot => string.IsNullOrWhiteSpace(OutputRoot) ? AppPaths.DefaultOutputRoot : OutputRoot;
 
-    public AppSettings Clone() => (AppSettings)MemberwiseClone();
+    public AppSettings Clone()
+    {
+        var copy = (AppSettings)MemberwiseClone();
+        copy.SubtitleStyle = SubtitleStyle.Clone();
+        return copy;
+    }
 }
 
 public sealed class SettingsService(IAppLog log)

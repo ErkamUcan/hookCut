@@ -114,6 +114,66 @@ public static class Strings
     public const string PreviewFailed = "Videodan önizleme karesi alınamadı. Dosya bozuk olabilir.";
     public const string ProbeFailed = "Video dosyası okunamadı. Dosya bozuk ya da yarım inmiş olabilir.";
 
+    // Altyazı: yazıya dökme ve model
+    public const string ModelDownloading = "Konuşma tanıma modeli indiriliyor... %{0}";
+    public const string ModelDownloadFailed =
+        "Konuşma tanıma modeli indirilemedi. İnternet bağlantını kontrol edip tekrar dene.";
+    public const string ModelQuestion =
+        "Altyazı için konuşma tanıma modeli gerekiyor (yaklaşık {0} MB). Yalnızca bir kez indirilir, internet olmadan da çalışır." +
+        "\n\nŞimdi indirilsin mi?";
+    public const string TranscribePreparing = "Ses hazırlanıyor...";
+    public const string Transcribing = "Konuşma yazıya dökülüyor... %{0}";
+    public const string TranscribeFailed =
+        "Konuşma yazıya dökülemedi. Tekrar dene; sorun sürerse \"Ayrıntıları göster\"e bak.";
+    public const string TranscribeNoSpeech = "Bu kesitte konuşma bulunamadı.";
+    public const string TranscribeCanceled = "Yazıya dökme iptal edildi.";
+    public const string TermsSaveFailed = "Terim/düzeltme listesi kaydedilemedi.";
+
+    // Adım 3: Görünüm (altyazı)
+    public const string StepLook = "Görünüm";
+    public const string ContinueButton = "Devam →";
+    public const string LookTitle = "Altyazı ve görünüm";
+    public const string SubtitlesEnable = "Altyazı ekle";
+    public const string TranscribeButton = "Konuşmayı yazıya dök";
+    public const string TranscribeHint =
+        "Konuşmacının söyledikleri otomatik yazıya dökülür, sonra satırları kolayca düzeltebilirsin. " +
+        "İlk seferde konuşma tanıma modeli indirilir (yaklaşık {0} MB).";
+    public const string TabLines = "Satırlar";
+    public const string TabStyle = "Yazı stili";
+    public const string TabTerms = "Terimler";
+    public const string LinesHint = "Satıra tıklayınca önizlemede görünür. Kelimeye tıklarsan vurgulanır (renkli ve büyük).";
+    public const string Retranscribe = "Yeniden yazıya dök";
+    public const string RetranscribeQuestion =
+        "Yeniden yazıya dökülünce satırlarda yaptığın değişiklikler kaybolur. Devam edilsin mi?";
+    public const string LineHide = "Gizle";
+    public const string LineArabic = "Arapça";
+    public const string ArabicPlaceholder = "Arapça metni buraya yapıştır (ör. ayet, hadis)";
+    public const string MeaningPlaceholder = "Meal / Türkçesi (isteğe bağlı)";
+    public const string CorrectionSuggestion = "“{0}” yerine hep “{1}” yazılsın";
+    public const string CorrectionAdded = "Düzeltme listeye eklendi; bundan sonra otomatik düzeltilecek.";
+    public const string StylePreset = "Hazır stil";
+    public const string StyleFont = "Yazı tipi";
+    public const string StyleSize = "Boyut";
+    public const string StylePosition = "Yükseklik";
+    public const string StyleColor = "Vurgu rengi";
+    public const string StyleHighlightWord = "O an söylenen kelimeyi renklendir";
+    public const string StyleUppercase = "BÜYÜK HARF";
+    public const string StyleBox = "Arkasına koyu kutu";
+    public const string StyleRemembered = "Seçtiğin stil hatırlanır; sonraki videolarda da aynısı gelir.";
+    public const string TermsTitle = "Terim ekle";
+    public const string TermsHint =
+        "Doğru yazılmasını istediğin kelimeler (isimler, dini terimler). Bir sonraki yazıya dökmede kullanılır.";
+    public const string AddButton = "Ekle";
+    public const string CorrectionTitle = "Düzeltme ekle";
+    public const string CorrectionWrong = "Yanlış yazılan";
+    public const string CorrectionRight = "Doğrusu";
+    public const string CorrectionHint = "Hep yanlış çıkan bir kelime için. Bu altyazıya da hemen uygulanır.";
+    public const string OpenTermsFile = "Terim listesini aç";
+    public const string OpenCorrectionsFile = "Düzeltme listesini aç";
+    public const string TermAdded = "Terim eklendi.";
+    public const string PreviewMoment = "Önizleme anı";
+    public const string NoSubtitleLines = "Gösterilecek altyazı satırı yok; video altyazısız oluşturulacak.";
+
     // Adım 3
     public const string Step3Title = "Gemini metnini yapıştır";
     public const string CopyMinutesButton = "Dakikaları kopyala";

@@ -8,11 +8,12 @@ using Kesitci.Core;
 using Kesitci.Core.Clips;
 using Kesitci.Core.Infrastructure;
 using Kesitci.Core.Media;
+using Kesitci.Core.Subtitles;
 using Kesitci.Core.Text;
 
 namespace Kesitci.App.ViewModels;
 
-public enum Step { Tools, Clip, Frame, Text, Done }
+public enum Step { Tools, Clip, Frame, Look, Text, Done }
 
 public sealed partial class StepItem(int number, string title) : ObservableObject
 {
@@ -34,6 +35,8 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IVerticalRenderService _render;
     private readonly IClipFolderService _folders;
     private readonly IToolInstaller _installer;
+    private readonly ITranscriptionService _transcriber;
+    private readonly SubtitleTerms _terms;
     private readonly UiService _ui;
     private readonly DispatcherTimer _infoTimer = new() { Interval = TimeSpan.FromSeconds(5) };
 
@@ -43,7 +46,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MainViewModel(IAppLog log, SettingsService settings, IToolLocator tools, IDownloadService download,
         ILocalCutService localCut, IMediaProbe probe, IVerticalRenderService render, IClipFolderService folders,
-        IToolInstaller installer, UiService ui)
+        IToolInstaller installer, ITranscriptionService transcriber, SubtitleTerms terms, UiService ui)
     {
         _log = log;
         _settings = settings;
@@ -54,27 +57,30 @@ public sealed partial class MainViewModel : ObservableObject
         _render = render;
         _folders = folders;
         _installer = installer;
+        _transcriber = transcriber;
+        _terms = terms;
         _ui = ui;
         _infoTimer.Tick += (_, _) => { InfoMessage = null; _infoTimer.Stop(); };
     }
 
     public ObservableCollection<StepItem> Steps { get; } =
-        [new(1, Strings.StepClip), new(2, Strings.StepFrame), new(3, Strings.StepText)];
+        [new(1, Strings.StepClip), new(2, Strings.StepFrame), new(3, Strings.StepLook), new(4, Strings.StepText)];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsToolsStep), nameof(IsClipStep), nameof(IsFrameStep), nameof(IsTextStep), nameof(IsDoneStep), nameof(ShowStepBar))]
+    [NotifyPropertyChangedFor(nameof(IsToolsStep), nameof(IsClipStep), nameof(IsFrameStep), nameof(IsLookStep), nameof(IsTextStep), nameof(IsDoneStep), nameof(ShowStepBar))]
     private Step _step = Step.Clip;
 
     public bool IsToolsStep => Step == Step.Tools;
     public bool IsClipStep => Step == Step.Clip;
     public bool IsFrameStep => Step == Step.Frame;
+    public bool IsLookStep => Step == Step.Look;
     public bool IsTextStep => Step == Step.Text;
     public bool IsDoneStep => Step == Step.Done;
     public bool ShowStepBar => Step != Step.Tools;
 
     partial void OnStepChanged(Step value)
     {
-        var index = value switch { Step.Clip => 1, Step.Frame => 2, Step.Text => 3, Step.Done => 4, _ => 0 };
+        var index = value switch { Step.Clip => 1, Step.Frame => 2, Step.Look => 3, Step.Text => 4, Step.Done => 5, _ => 0 };
         foreach (var item in Steps)
         {
             item.IsActive = item.Number == index;
@@ -89,7 +95,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsIdle))]
     [NotifyCanExecuteChangedFor(nameof(DownloadCommand), nameof(RenderCommand), nameof(SaveCommand), nameof(OpenExistingFolderCommand),
         nameof(ResumeCommand), nameof(BackToFrameCommand), nameof(OpenSettingsCommand), nameof(InstallToolsCommand),
-        nameof(CheckToolsCommand), nameof(BackToClipCommand), nameof(PickLocalVideoCommand))]
+        nameof(CheckToolsCommand), nameof(BackToClipCommand), nameof(PickLocalVideoCommand), nameof(TranscribeCommand),
+        nameof(RetranscribeCommand), nameof(ContinueToLookCommand), nameof(BackToFrameFromLookCommand))]
     private bool _isBusy;
 
     public bool IsIdle => !IsBusy;

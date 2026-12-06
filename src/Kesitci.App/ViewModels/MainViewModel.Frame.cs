@@ -143,7 +143,11 @@ public sealed partial class MainViewModel
 
     private bool CanRender() => IsIdle && FrameImage is not null;
 
-    partial void OnFrameImageChanged(BitmapSource? value) => RenderCommand.NotifyCanExecuteChanged();
+    partial void OnFrameImageChanged(BitmapSource? value)
+    {
+        RenderCommand.NotifyCanExecuteChanged();
+        ContinueToLookCommand.NotifyCanExecuteChanged();
+    }
 
     [RelayCommand(CanExecute = nameof(CanRender))]
     private Task Render()
@@ -153,7 +157,8 @@ public sealed partial class MainViewModel
         if (File.Exists(output) && !_ui.Confirm(Strings.RenderOverwriteQuestion)) return Task.CompletedTask;
 
         var cropX = (int)Math.Round(CropX);
-        var request = new RenderRequest(clip.HorizontalPath, output, _sourceInfo!, ForegroundHeight, cropX);
+        SaveSubtitlesIfDirty();
+        var request = new RenderRequest(clip.HorizontalPath, output, _sourceInfo!, ForegroundHeight, cropX, BuildAss());
 
         return RunOperationAsync(async ct =>
         {
@@ -170,6 +175,7 @@ public sealed partial class MainViewModel
             clip.State.CropX = cropX;
             clip.State.ForegroundHeight = ForegroundHeight;
             clip.State.VerticalFile = Path.GetFileName(output);
+            WriteSrt(clip);
             TrySaveClipState();
             RememberCrop(clip, cropX);
             EnterTextStep();

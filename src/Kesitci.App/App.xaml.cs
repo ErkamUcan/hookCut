@@ -7,6 +7,7 @@ using Kesitci.Core;
 using Kesitci.Core.Clips;
 using Kesitci.Core.Infrastructure;
 using Kesitci.Core.Media;
+using Kesitci.Core.Subtitles;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kesitci.App;
@@ -14,10 +15,21 @@ namespace Kesitci.App;
 public partial class App : Application
 {
     private ServiceProvider? _services;
+    private bool _transcriberMode;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Yazıya dökme ayrı işlemde: pencere açmadan çalışıp çıkar (bkz. WhisperCli).
+        // Geçici dosyaları temizleme vb. yapılmamalı; ana uygulamanın dosyalarıyla çalışıyor.
+        if (e.Args.Length > 0 && e.Args[0] == WhisperCli.Command)
+        {
+            _transcriberMode = true;
+            var code = Task.Run(() => WhisperCli.RunAsync(e.Args)).GetAwaiter().GetResult();
+            Shutdown(code);
+            return;
+        }
 
         var log = new FileLog(AppPaths.LogsDir);
         log.Info("Kesitçi başladı.");
@@ -35,12 +47,17 @@ public partial class App : Application
         services.AddSingleton<IClipFolderService, ClipFolderService>();
         services.AddSingleton<IToolInstaller, ToolInstaller>();
         services.AddSingleton<ILocalCutService, LocalCutService>();
+        services.AddSingleton<SubtitleTerms>();
+        services.AddSingleton<ITranscriptionService>(sp => new TranscriptionService(sp.GetRequiredService<IToolLocator>(),
+            sp.GetRequiredService<ProcessRunner>(), sp.GetRequiredService<SubtitleTerms>(), sp.GetRequiredService<IAppLog>(),
+            Environment.ProcessPath!));
         services.AddSingleton<UiService>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
         _services = services.BuildServiceProvider();
 
         _services.GetRequiredService<SettingsService>().Load();
+        _services.GetRequiredService<SubtitleTerms>().EnsureFiles();
         TempFiles.Clean();
 
         var window = _services.GetRequiredService<MainWindow>();
@@ -50,7 +67,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        TempFiles.Clean();
+        if (!_transcriberMode) TempFiles.Clean();
         _services?.Dispose();
         base.OnExit(e);
     }

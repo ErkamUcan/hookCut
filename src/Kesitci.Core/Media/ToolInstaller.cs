@@ -22,7 +22,7 @@ public sealed partial class ToolInstaller(IAppLog log) : IToolInstaller
     private const string FfmpegFallbackUrl =
         "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip";
 
-    private static readonly HttpClient Http = CreateClient();
+    private static HttpClient Http => HttpDownload.Client;
 
     /// <summary>ffmpeg ve ffprobe aynı paketten gelir; her paket bir kez indirilir.</summary>
     private enum Package { YtDlp, Ffmpeg, Deno }
@@ -127,36 +127,10 @@ public sealed partial class ToolInstaller(IAppLog log) : IToolInstaller
         return FfmpegFallbackUrl;
     }
 
-    private async Task DownloadAsync(string url, string target, string label, IProgress<TaskProgress> progress, CancellationToken ct)
+    private Task DownloadAsync(string url, string target, string label, IProgress<TaskProgress> progress, CancellationToken ct)
     {
         log.Info($"İndiriliyor: {url}");
-        using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-        response.EnsureSuccessStatusCode();
-
-        var total = response.Content.Headers.ContentLength;
-        await using var source = await response.Content.ReadAsStreamAsync(ct);
-        await using var file = File.Create(target);
-
-        var buffer = new byte[81920];
-        long done = 0;
-        var lastPercent = -1;
-        int read;
-        while ((read = await source.ReadAsync(buffer, ct)) > 0)
-        {
-            await file.WriteAsync(buffer.AsMemory(0, read), ct);
-            done += read;
-            if (total is > 0)
-            {
-                var percent = (int)(done * 100 / total.Value);
-                if (percent != lastPercent)
-                {
-                    lastPercent = percent;
-                    progress.Report(new TaskProgress(percent, string.Format(label, percent)));
-                }
-            }
-        }
-
-        if (total is > 0 && done != total) throw new IOException($"Eksik indirme: {done}/{total} bayt.");
+        return HttpDownload.ToFileAsync(url, target, percent => progress.Report(new TaskProgress(percent, string.Format(label, percent))), ct);
     }
 
     private static void ExtractFromZip(string zipPath, params (string EntrySuffix, string ExeName)[] files)
@@ -184,13 +158,6 @@ public sealed partial class ToolInstaller(IAppLog log) : IToolInstaller
         {
             log.Error("Geçici dosya silinemedi: " + file, ex);
         }
-    }
-
-    private static HttpClient CreateClient()
-    {
-        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Kesitci/1.0");
-        return client;
     }
 
     // ffmpeg-n9.1-latest-win64-gpl-9.1.zip

@@ -44,7 +44,7 @@
             </StackPanel>
         </DockPanel>
 
-        <!-- Adım göstergesi: 1 Kesit → 2 Kadraj → 3 Metin -->
+        <!-- Adım göstergesi: 1 Kesit → 2 Kadraj → 3 Görünüm → 4 Metin -->
         <ItemsControl Grid.Row="1" ItemsSource="{Binding Steps}" HorizontalAlignment="Center" Margin="0,8,0,16"
                       Visibility="{Binding ShowStepBar, Converter={StaticResource BoolToVisibility}}">
             <ItemsControl.ItemsPanel>
@@ -93,6 +93,7 @@
             <views:ToolsView Visibility="{Binding IsToolsStep, Converter={StaticResource BoolToVisibility}}" />
             <views:ClipStepView Visibility="{Binding IsClipStep, Converter={StaticResource BoolToVisibility}}" />
             <views:FrameStepView Visibility="{Binding IsFrameStep, Converter={StaticResource BoolToVisibility}}" />
+            <views:LookStepView Visibility="{Binding IsLookStep, Converter={StaticResource BoolToVisibility}}" />
             <views:TextStepView Visibility="{Binding IsTextStep, Converter={StaticResource BoolToVisibility}}" />
             <views:DoneView Visibility="{Binding IsDoneStep, Converter={StaticResource BoolToVisibility}}" />
         </Grid>

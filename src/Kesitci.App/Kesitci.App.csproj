@@ -25,6 +25,24 @@
     <EmbeddedResource Include="Resources\gemini-prompt.txt" LogicalName="Kesitci.App.Resources.gemini-prompt.txt" />
   </ItemGroup>
 
+  <!--
+    Whisper'ın yerel kütüphaneleri Visual C++ çalışma zamanı ister. Hedef bilgisayarda kurulu olmayabilir; Microsoft'un
+    dağıtılabilir (VC Redist) dosyaları her Whisper klasörüne konur, böylece yönetici yetkisiyle kurulum gerekmez.
+  -->
+  <ItemGroup>
+    <None Include="Native\*.dll" Link="runtimes\win-x64\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Native\*.dll" Link="runtimes\vulkan\win-x64\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Native\*.dll" Link="runtimes\noavx\win-x64\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Whisper paketleri tüm platformların kütüphanelerini getirir; yayında yalnızca Windows x64 olanlar kalır. -->
+  <Target Name="RemoveForeignWhisperRuntimes" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes')) And !$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('win-x64'))" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\Kesitci.Core\Kesitci.Core.csproj" />
   </ItemGroup>
