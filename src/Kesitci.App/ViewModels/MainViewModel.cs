@@ -32,6 +32,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IMediaProbe _probe;
     private readonly IVerticalRenderService _render;
     private readonly IClipFolderService _folders;
+    private readonly IToolInstaller _installer;
     private readonly UiService _ui;
     private readonly DispatcherTimer _infoTimer = new() { Interval = TimeSpan.FromSeconds(5) };
 
@@ -40,7 +41,7 @@ public sealed partial class MainViewModel : ObservableObject
     private Clip? _clip;
 
     public MainViewModel(IAppLog log, SettingsService settings, IToolLocator tools, IDownloadService download,
-        IMediaProbe probe, IVerticalRenderService render, IClipFolderService folders, UiService ui)
+        IMediaProbe probe, IVerticalRenderService render, IClipFolderService folders, IToolInstaller installer, UiService ui)
     {
         _log = log;
         _settings = settings;
@@ -49,6 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
         _probe = probe;
         _render = render;
         _folders = folders;
+        _installer = installer;
         _ui = ui;
         _infoTimer.Tick += (_, _) => { InfoMessage = null; _infoTimer.Stop(); };
     }
@@ -82,7 +84,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
     [NotifyCanExecuteChangedFor(nameof(DownloadCommand), nameof(RenderCommand), nameof(SaveCommand), nameof(OpenExistingFolderCommand),
-        nameof(ResumeCommand), nameof(BackToFrameCommand), nameof(OpenSettingsCommand))]
+        nameof(ResumeCommand), nameof(BackToFrameCommand), nameof(OpenSettingsCommand), nameof(InstallToolsCommand),
+        nameof(CheckToolsCommand), nameof(BackToClipCommand))]
     private bool _isBusy;
 
     public bool IsIdle => !IsBusy;
@@ -140,7 +143,9 @@ public sealed partial class MainViewModel : ObservableObject
         ProgressText = p.Text;
         ProgressIndeterminate = p.Percent is null;
         // ffmpeg zaman zaman geriye dönük değer bildirir; çubuk geri gitmesin.
+        // Belirsiz bir ara adım (ör. bir sonraki araca geçiş) çubuğu sıfırlar.
         if (p.Percent is { } percent) ProgressValue = Math.Max(ProgressValue, percent);
+        else ProgressValue = 0;
     });
 
     [RelayCommand]
@@ -179,16 +184,47 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<string> MissingTools { get; } = [];
     public string ToolsFolder => AppPaths.ToolsDir;
 
-    [RelayCommand]
+    private IReadOnlyList<Tool> _missingTools = [];
+
+    [ObservableProperty] private string _installToolsText = "";
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private void CheckTools()
     {
+        _missingTools = _tools.FindMissing();
         MissingTools.Clear();
-        foreach (var tool in _tools.FindMissing()) MissingTools.Add(ToolLocator.MissingMessage(tool));
+        foreach (var tool in _missingTools) MissingTools.Add(ToolLocator.MissingMessage(tool));
+        InstallToolsText = string.Format(Strings.ToolsInstallButton, _installer.ApproximateSizeMb(_missingTools));
 
         if (MissingTools.Count > 0) Step = Step.Tools;
         else if (Step == Step.Tools) Step = Step.Clip;
         else OnStepChanged(Step);
     }
+
+    /// <summary>Kullanıcı araç ekranında "Araçları indir"e bastığında eksik olanları kurar.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task InstallTools() => RunOperationAsync(async ct =>
+    {
+        await _installer.InstallAsync(_missingTools, CreateProgress(), ct);
+        CheckTools();
+        if (Step != Step.Tools)
+        {
+            ShowInfo(Strings.ToolsInstalled);
+            LoadResumeCandidate();
+        }
+    });
+
+    /// <summary>Ayarlar → Araçları güncelle: sık değişen yt-dlp ve deno'yu (ve eksikse ffmpeg'i) yeniden indirir.</summary>
+    private Task UpdateTools() => RunOperationAsync(async ct =>
+    {
+        var tools = UpdatableTools(_tools.FindMissing());
+        await _installer.InstallAsync(tools, CreateProgress(), ct);
+        CheckTools();
+        ShowInfo(Strings.ToolsUpdated);
+    });
+
+    public static IReadOnlyCollection<Tool> UpdatableTools(IEnumerable<Tool> missing) =>
+        missing.Concat([Tool.YtDlp, Tool.Deno]).Distinct().ToList();
 
     [RelayCommand]
     private void OpenToolsFolder()
@@ -200,11 +236,15 @@ public sealed partial class MainViewModel : ObservableObject
     // ---- Menü ----
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private void OpenSettings()
+    private async Task OpenSettings()
     {
         var oldHeight = _settings.Current.ForegroundHeight;
-        if (_ui.ShowSettings() && IsFrameStep && oldHeight != _settings.Current.ForegroundHeight)
+        var result = _ui.ShowSettings(_installer.ApproximateSizeMb(UpdatableTools(_tools.FindMissing())));
+        if (result == SettingsResult.Cancelled) return;
+
+        if (IsFrameStep && oldHeight != _settings.Current.ForegroundHeight)
             ApplyForegroundHeight(_settings.Current.ForegroundHeight);
+        if (result == SettingsResult.UpdateTools) await UpdateTools();
     }
 
     [RelayCommand]
@@ -252,6 +292,7 @@ public sealed partial class MainViewModel : ObservableObject
         ErrorMessage = null;
         ResumeName = null;
         SetCurrentClip(clip);
+        _clipDownloadedThisSession = false;
         LinkText = clip.State.Link;
 
         if (clip.HasVertical) EnterTextStep();

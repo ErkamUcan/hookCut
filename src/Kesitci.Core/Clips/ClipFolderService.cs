@@ -14,8 +14,8 @@ public interface IClipFolderService
     /// <summary>Kök altında kod adıyla yeni bir klasör açar; aynı ad varsa _2, _3... ekler.</summary>
     string CreateFolder(string root, string code);
 
-    /// <summary>Başarısız indirmeden kalan, uygulamanın az önce açtığı klasörü siler.</summary>
-    void DeleteFailedFolder(string folder);
+    /// <summary>Uygulamanın bu oturumda indirdiği bir kesitin klasörünü siler (başarısız indirme ya da kullanıcı onayıyla).</summary>
+    void DeleteFolder(string folder);
 
     void SaveState(Clip clip);
 
@@ -44,16 +44,16 @@ public sealed partial class ClipFolderService(IAppLog log) : IClipFolderService
         return folder;
     }
 
-    public void DeleteFailedFolder(string folder)
+    public void DeleteFolder(string folder)
     {
         try
         {
             if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
-            log.Info("Yarım kalan klasör silindi: " + folder);
+            log.Info("Klasör silindi: " + folder);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            log.Error("Yarım kalan klasör silinemedi: " + folder, ex);
+            log.Error("Klasör silinemedi: " + folder, ex);
         }
     }
 

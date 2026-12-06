@@ -29,7 +29,11 @@
         <TextBox x:Name="TagsBox" Style="{StaticResource BigTextBox}" FontSize="16" />
         <TextBlock Style="{StaticResource HintText}" Margin="2,6,0,0" Text="{x:Static core:Strings.SettingsFixedTagsHint}" />
 
-        <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="-12,24,0,0"
+        <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,28,0,0"
+                Content="{x:Static core:Strings.SettingsUpdateTools}" Click="UpdateTools_Click" />
+        <TextBlock x:Name="UpdateHint" Style="{StaticResource HintText}" Margin="2,6,0,0" />
+
+        <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="-12,16,0,0"
                 Content="{x:Static core:Strings.SettingsOpenLogs}" Click="OpenLogs_Click" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">

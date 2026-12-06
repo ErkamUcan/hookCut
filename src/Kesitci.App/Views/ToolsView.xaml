@@ -16,12 +16,13 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Style="{StaticResource HintText}" Margin="0,16,0,0" Text="{Binding ToolsFolder}" />
+            <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Margin="0,32,0,0"
+                    Content="{Binding InstallToolsText}" Command="{Binding InstallToolsCommand}" />
 
-            <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
-                <Button Style="{StaticResource PrimaryButton}" Content="{x:Static core:Strings.ToolsRecheck}"
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                <Button Style="{StaticResource LinkButton}" Content="{x:Static core:Strings.ToolsRecheck}"
                         Command="{Binding CheckToolsCommand}" />
-                <Button Style="{StaticResource SecondaryButton}" Margin="16,0,0,0" VerticalAlignment="Center"
+                <Button Style="{StaticResource LinkButton}" Margin="8,0,0,0"
                         Content="{x:Static core:Strings.ToolsOpenFolder}" Command="{Binding OpenToolsFolderCommand}" />
             </StackPanel>
         </StackPanel>

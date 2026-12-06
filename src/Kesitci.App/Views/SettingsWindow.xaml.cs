@@ -12,7 +12,10 @@ public partial class SettingsWindow : Window
     private readonly UiService _ui;
     private readonly AppSettings _draft;
 
-    public SettingsWindow(SettingsService settings, UiService ui)
+    /// <summary>Kullanıcı "Araçları güncelle"ye bastıysa true; güncelleme ana pencerede ilerleme çubuğuyla yapılır.</summary>
+    public bool UpdateToolsRequested { get; private set; }
+
+    public SettingsWindow(SettingsService settings, UiService ui, int updateSizeMb)
     {
         _settings = settings;
         _ui = ui;
@@ -22,6 +25,13 @@ public partial class SettingsWindow : Window
         RootText.Text = _draft.EffectiveOutputRoot;
         ZoomSlider.Value = _draft.ForegroundHeight;
         TagsBox.Text = _draft.FixedTags;
+        UpdateHint.Text = string.Format(Strings.SettingsUpdateToolsHint, updateSizeMb);
+    }
+
+    private void UpdateTools_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateToolsRequested = true;
+        Save_Click(sender, e);
     }
 
     private void ChangeRoot_Click(object sender, RoutedEventArgs e)

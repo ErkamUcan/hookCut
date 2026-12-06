@@ -13,6 +13,10 @@ public sealed class AppSettings
     public string FixedTags { get; set; } = "";
     public string? LastClipFolder { get; set; }
 
+    /// <summary>Son dikey videonun linki ve kadraj merkezinin ön plan genişliğine oranı (0–1).</summary>
+    public string? LastCropLink { get; set; }
+    public double? LastCropCenter { get; set; }
+
     public string EffectiveOutputRoot => string.IsNullOrWhiteSpace(OutputRoot) ? AppPaths.DefaultOutputRoot : OutputRoot;
 
     public AppSettings Clone() => (AppSettings)MemberwiseClone();

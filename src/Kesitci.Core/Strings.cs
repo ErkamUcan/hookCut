@@ -20,10 +20,17 @@ public static class Strings
     // Araç kontrolü
     public const string ToolsMissingTitle = "Bazı araçlar eksik";
     public const string ToolsMissingBody =
-        "Kesitçi'nin çalışması için aşağıdaki araçlar gerekli. Sonraki sürümde bunlar otomatik kurulacak.\n" +
-        "Şimdilik eksik olan .exe dosyalarını araç klasörüne kopyalayıp \"Tekrar kontrol et\"e bas.";
+        "Kesitçi'nin video indirip düzenleyebilmesi için birkaç ücretsiz yardımcı araç gerekiyor. " +
+        "Bunları resmi sitelerinden indirip kendi klasörüne kuracağım; bilgisayarına başka bir şey kurulmaz.";
+    public const string ToolsInstallButton = "Araçları indir (yaklaşık {0} MB)";
     public const string ToolsOpenFolder = "Araç klasörünü aç";
     public const string ToolsRecheck = "Tekrar kontrol et";
+    public const string ToolDownloadProgress = "{0} indiriliyor... %{1} ({2}/{3})";
+    public const string ToolInstalling = "{0} kuruluyor...";
+    public const string ToolInstallFailed =
+        "{0} indirilemedi. İnternet bağlantını kontrol edip tekrar dene. Sorun sürerse \"Ayrıntıları göster\"e bak.";
+    public const string ToolsInstalled = "Araçlar hazır. Başlayabilirsin!";
+    public const string ToolsUpdated = "Araçlar güncellendi.";
     public const string ToolYtDlpMissing = "yt-dlp bulunamadı (videoları indirmek için gerekli).";
     public const string ToolFfmpegMissing = "ffmpeg bulunamadı (videoyu kesmek ve dikey hale getirmek için gerekli).";
     public const string ToolFfprobeMissing = "ffprobe bulunamadı (video bilgilerini okumak için gerekli, ffmpeg ile birlikte gelir).";
@@ -57,9 +64,15 @@ public static class Strings
     // Adım 2
     public const string Step2Title = "Konuşmacıyı kadraja al";
     public const string Step2Hint = "Kaydırıcıyla ya da soldaki resme tıklayarak kadrajı konuşmacının üstüne getir.";
+    public const string Step2RememberedHint =
+        "Kadraj, bu videodaki önceki kesitine göre ayarlandı. Gerekirse kaydırıcıyla ya da resme tıklayarak düzelt.";
     public const string PreviewLoading = "Önizleme hazırlanıyor...";
     public const string HorizontalLabel = "Yatay kesit";
     public const string VerticalLabel = "Shorts görünümü";
+    public const string BackButton = "← Geri";
+    public const string BackDeleteQuestion =
+        "Kesit girişine geri dönülüyor. İndirilen kesit ({0}) silinsin mi?\n\n" +
+        "Evet: kesit silinir.  Hayır: kesit klasörde kalır.  İptal: bu ekranda kal.";
     public const string RenderButton = "Dikey videoyu oluştur";
     public const string RenderProgress = "Dikey video oluşturuluyor... %{0}";
     public const string RenderFailed = "Dikey video oluşturulamadı. Ayrıntıları göster'e basıp kayda bakabilirsin.";
@@ -124,6 +137,9 @@ public static class Strings
     public const string SettingsZoomHint = "Konuşmacının dikey videoda ne kadar büyük görüneceği. Varsayılan: 1400";
     public const string SettingsFixedTags = "Sabit etiketler";
     public const string SettingsFixedTagsHint = "Her videoda kullandığın etiketler. Örnek: #kanaladi #konu";
+    public const string SettingsUpdateTools = "Araçları güncelle";
+    public const string SettingsUpdateToolsHint =
+        "YouTube'dan indirme bozulursa buna bas: yt-dlp ve deno'nun en yeni sürümü indirilir (yaklaşık {0} MB).";
     public const string SettingsOpenLogs = "Kayıt (log) klasörünü aç";
     public const string SettingsSave = "Kaydet";
     public const string SettingsCancel = "Vazgeç";

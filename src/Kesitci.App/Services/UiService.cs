@@ -18,6 +18,15 @@ public sealed class UiService(IAppLog log, SettingsService settings)
     public bool Confirm(string message) =>
         MessageBox.Show(Owner!, message, Strings.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
+    /// <summary>Evet → true, Hayır → false, İptal → null.</summary>
+    public bool? AskYesNoCancel(string message) =>
+        MessageBox.Show(Owner!, message, Strings.AppName, MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
+        {
+            MessageBoxResult.Yes => true,
+            MessageBoxResult.No => false,
+            _ => null,
+        };
+
     public string? PickFolder(string title, string? initialDirectory)
     {
         var dialog = new OpenFolderDialog { Title = title };
@@ -25,10 +34,11 @@ public sealed class UiService(IAppLog log, SettingsService settings)
         return dialog.ShowDialog(Owner) == true ? dialog.FolderName : null;
     }
 
-    public bool ShowSettings()
+    public SettingsResult ShowSettings(int updateSizeMb)
     {
-        var window = new SettingsWindow(settings, this) { Owner = Owner };
-        return window.ShowDialog() == true;
+        var window = new SettingsWindow(settings, this, updateSizeMb) { Owner = Owner };
+        if (window.ShowDialog() != true) return SettingsResult.Cancelled;
+        return window.UpdateToolsRequested ? SettingsResult.UpdateTools : SettingsResult.Saved;
     }
 
     public bool TrySetClipboard(string text)
@@ -99,6 +109,8 @@ public sealed class UiService(IAppLog log, SettingsService settings)
         return reader.ReadToEnd();
     }
 }
+
+public enum SettingsResult { Cancelled, Saved, UpdateTools }
 
 /// <summary>Uygulamanın kendi geçici dosyaları (önizleme kareleri).</summary>
 public static class TempFiles

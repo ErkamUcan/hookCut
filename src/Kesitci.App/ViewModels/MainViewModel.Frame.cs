@@ -14,6 +14,9 @@ public sealed partial class MainViewModel
 {
     private VideoInfo? _sourceInfo;
 
+    /// <summary>Kesit bu oturumda indirildiyse geri dönerken silinmesi önerilebilir; elle açılan klasörlere dokunulmaz.</summary>
+    private bool _clipDownloadedThisSession;
+
     public double OutputWidth => CropMath.OutputWidth;
     public double OutputHeight => CropMath.OutputHeight;
 
@@ -71,9 +74,26 @@ public sealed partial class MainViewModel
         var height = CropMath.EffectiveForegroundHeight(info.Width, info.Height, _settings.Current.ForegroundHeight);
         SetGeometry(height);
 
-        CropX = clip.State.CropX is { } saved && clip.State.ForegroundHeight == height
-            ? Math.Clamp(saved, 0, MaxCropX)
-            : CropMath.CenterCropX(info.Width, info.Height, height);
+        var settings = _settings.Current;
+        FrameNotice = Strings.Step2Hint;
+        if (clip.State.CropX is { } saved && clip.State.ForegroundHeight == height)
+            CropX = Math.Clamp(saved, 0, MaxCropX);
+        else if (settings.LastCropCenter is { } center && settings.LastCropLink == clip.State.Link && clip.State.Link.Length > 0)
+        {
+            // Aynı videodan önceki kesitte konuşmacı neredeyse büyük ihtimalle yine oradadır.
+            CenterCropOn(center * ForegroundWidth);
+            FrameNotice = Strings.Step2RememberedHint;
+        }
+        else
+            CropX = CropMath.CenterCropX(info.Width, info.Height, height);
+    }
+
+    private void RememberCrop(Clip clip, int cropX)
+    {
+        var settings = _settings.Current.Clone();
+        settings.LastCropLink = clip.State.Link;
+        settings.LastCropCenter = (cropX + CropMath.OutputWidth / 2.0) / ForegroundWidth;
+        _settings.Save(settings);
     }
 
     private void SetGeometry(int foregroundHeight)
@@ -90,6 +110,34 @@ public sealed partial class MainViewModel
         var centerRatio = (CropX + CropMath.OutputWidth / 2.0) / ForegroundWidth;
         SetGeometry(CropMath.EffectiveForegroundHeight(_sourceInfo.Width, _sourceInfo.Height, requested));
         CenterCropOn(centerRatio * ForegroundWidth);
+    }
+
+    /// <summary>Adım 2 → Adım 1: link ve dakikalar dolu kalır; az önce indirilen kesit sorularak silinebilir.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private void BackToClip()
+    {
+        var clip = _clip!;
+        if (_clipDownloadedThisSession)
+        {
+            var delete = _ui.AskYesNoCancel(string.Format(Strings.BackDeleteQuestion, Path.GetFileName(clip.Folder)));
+            if (delete is null) return;
+            if (delete == true)
+            {
+                _folders.DeleteFolder(clip.Folder);
+                var settings = _settings.Current.Clone();
+                if (settings.LastClipFolder == clip.Folder) settings.LastClipFolder = null;
+                _settings.Save(settings);
+            }
+        }
+
+        LinkText = clip.State.Link;
+        StartText = clip.State.Start;
+        EndText = clip.State.End;
+        _clip = null;
+        _sourceInfo = null;
+        FrameImage = null;
+        ErrorMessage = null;
+        Step = Step.Clip;
     }
 
     private bool CanRender() => IsIdle && FrameImage is not null;
@@ -122,6 +170,7 @@ public sealed partial class MainViewModel
             clip.State.ForegroundHeight = ForegroundHeight;
             clip.State.VerticalFile = Path.GetFileName(output);
             TrySaveClipState();
+            RememberCrop(clip, cropX);
             EnterTextStep();
         });
     }

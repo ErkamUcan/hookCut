@@ -12,6 +12,15 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
+  <!-- Tek dosya yayın (self-contained, PublishSingleFile): tek Kesitci.exe, .NET kurulumu gerekmez -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- WPF'in karma (C++/CLI) DirectWriteForwarder.dll'i paketin içinden yüklenemiyor; ilk açılışta geçici klasöre açılır. -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="Resources\gemini-prompt.txt" LogicalName="Kesitci.App.Resources.gemini-prompt.txt" />
   </ItemGroup>

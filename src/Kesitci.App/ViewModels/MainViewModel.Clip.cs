@@ -75,13 +75,13 @@ public sealed partial class MainViewModel
         }
         catch (OperationCanceledException)
         {
-            _folders.DeleteFailedFolder(folder);
+            _folders.DeleteFolder(folder);
             ShowInfo(Strings.DownloadCanceled);
             throw;
         }
         catch
         {
-            _folders.DeleteFailedFolder(folder);
+            _folders.DeleteFolder(folder);
             throw;
         }
 
@@ -95,6 +95,7 @@ public sealed partial class MainViewModel
         });
         _folders.SaveState(clip);
         SetCurrentClip(clip);
+        _clipDownloadedThisSession = true;
         ResumeName = null;
 
         await PrepareFrameStepAsync(ct);
