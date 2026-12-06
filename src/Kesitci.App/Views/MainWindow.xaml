@@ -9,6 +9,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
         Title="{x:Static core:Strings.AppName}"
+        Icon="/Assets/kesitci.ico"
         Width="1180" Height="820" MinWidth="960" MinHeight="680"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource AppBackground}"
@@ -23,6 +24,8 @@
 
         <!-- Üst çubuk -->
         <DockPanel Grid.Row="0" Margin="28,16,20,0" LastChildFill="False">
+            <Image DockPanel.Dock="Left" Source="/Assets/logo-64.png" Width="34" Height="34" Margin="0,0,10,0"
+                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
             <TextBlock DockPanel.Dock="Left" Text="{x:Static core:Strings.AppName}" FontSize="22" FontWeight="Bold"
                        Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -41,6 +44,8 @@
                 </Button>
                 <Button Style="{StaticResource LinkButton}" Content="{x:Static core:Strings.MenuSettings}"
                         Command="{Binding OpenSettingsCommand}" />
+                <Button Style="{StaticResource LinkButton}" Content="{x:Static core:Strings.MenuAbout}"
+                        Command="{Binding OpenAboutCommand}" />
             </StackPanel>
         </DockPanel>
 
@@ -55,10 +60,10 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:StepItem}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock x:Name="Arrow" Text="—" Margin="16,0" VerticalAlignment="Center" Foreground="#454952" />
-                        <Border x:Name="Pill" CornerRadius="18" Padding="6,6,18,6" Background="#24262B">
+                        <TextBlock x:Name="Arrow" Text="—" Margin="16,0" VerticalAlignment="Center" Foreground="{StaticResource StepLine}" />
+                        <Border x:Name="Pill" CornerRadius="18" Padding="6,6,18,6" Background="{StaticResource StepIdle}">
                             <StackPanel Orientation="Horizontal">
-                                <Border x:Name="Circle" Width="26" Height="26" CornerRadius="13" Background="#3A3D44">
+                                <Border x:Name="Circle" Width="26" Height="26" CornerRadius="13" Background="{StaticResource StepIdleCircle}">
                                     <TextBlock x:Name="Number" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                FontWeight="Bold" Foreground="{StaticResource TextSecondary}" />
                                 </Border>
@@ -72,15 +77,15 @@
                             <Setter TargetName="Arrow" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsDone}" Value="True">
-                            <Setter TargetName="Circle" Property="Background" Value="#2F6B47" />
+                            <Setter TargetName="Circle" Property="Background" Value="{StaticResource DoneGreen}" />
                             <Setter TargetName="Number" Property="Text" Value="✓" />
-                            <Setter TargetName="Number" Property="Foreground" Value="White" />
+                            <Setter TargetName="Number" Property="Foreground" Value="{StaticResource OnDone}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsActive}" Value="True">
-                            <Setter TargetName="Pill" Property="Background" Value="#1D3557" />
+                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource AccentSoft}" />
                             <Setter TargetName="Circle" Property="Background" Value="{StaticResource Accent}" />
-                            <Setter TargetName="Number" Property="Foreground" Value="White" />
-                            <Setter TargetName="Label" Property="Foreground" Value="White" />
+                            <Setter TargetName="Number" Property="Foreground" Value="{StaticResource OnPastel}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource AccentText}" />
                             <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
                         </DataTrigger>
                     </DataTemplate.Triggers>
@@ -89,7 +94,10 @@
         </ItemsControl>
 
         <!-- Adım içerikleri -->
-        <Grid Grid.Row="2" Margin="28,0,28,12">
+        <Grid x:Name="StepHost" Grid.Row="2" Margin="28,0,28,12">
+            <Grid.RenderTransform>
+                <TranslateTransform />
+            </Grid.RenderTransform>
             <views:ToolsView Visibility="{Binding IsToolsStep, Converter={StaticResource BoolToVisibility}}" />
             <views:ClipStepView Visibility="{Binding IsClipStep, Converter={StaticResource BoolToVisibility}}" />
             <views:FrameStepView Visibility="{Binding IsFrameStep, Converter={StaticResource BoolToVisibility}}" />
@@ -133,7 +141,7 @@
                 </DockPanel>
             </Border>
 
-            <Border Background="#1F3A2B" CornerRadius="10" Padding="20,12" Margin="0,8,0,0" HorizontalAlignment="Center">
+            <Border Background="{StaticResource SuccessBackground}" CornerRadius="12" Padding="20,12" Margin="0,8,0,0" HorizontalAlignment="Center">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Style.Triggers>

@@ -269,6 +269,9 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenAbout() => _ui.ShowAbout();
+
+    [RelayCommand]
     private void CopyGeminiPrompt()
     {
         var text = GeminiPrompt.ExtractInstructions(UiService.ReadGeminiPromptFile(), _settings.Current.FixedTags);

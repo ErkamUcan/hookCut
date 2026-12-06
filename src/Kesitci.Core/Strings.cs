@@ -12,10 +12,12 @@ public static class Strings
 
     // Üst menü
     public const string MenuOpenFolder = "Klasör aç";
-    public const string MenuGemini = "Gemini";
-    public const string MenuCopyGeminiPrompt = "Gemini talimatını kopyala";
+    public const string MenuGemini = "AI talimatları";
+    public const string MenuCopyGeminiPrompt = "AI talimatını kopyala";
     public const string MenuCopySuggestionQuestion = "Kesit önerisi iste";
     public const string MenuSettings = "Ayarlar";
+    public const string MenuAbout = "Hakkında";
+    public const string AboutGitHub = "GitHub sayfası";
 
     // Araç kontrolü
     public const string ToolsMissingTitle = "Bazı araçlar eksik";
@@ -230,7 +232,7 @@ public static class Strings
     public const string ModelInstalled = "Konuşma tanıma modeli kuruldu.";
     public const string AboutButton = "Hakkında ve lisanslar";
     public const string FinishWithoutText = "Metinsiz bitir →";
-    public const string FinishWithoutTextHint = "Gemini metni olmadan bitir; klasör kod adıyla kalır.";
+    public const string FinishWithoutTextHint = "AI metni olmadan bitir; klasör kod adıyla kalır.";
 
     public const string AboutVersion = "Sürüm {0}";
     public const string AboutUsageNote =
@@ -251,14 +253,14 @@ public static class Strings
         "Çerçeveler ve abone ol animasyonları uygulamanın kendisi tarafından çizilir.";
 
     // Adım 3
-    public const string Step3Title = "Gemini metnini yapıştır";
+    public const string Step3Title = "AI metnini yapıştır";
     public const string CopyMinutesButton = "Dakikaları kopyala";
     public const string PasteButton = "Panodan yapıştır";
-    public const string GeminiTextPlaceholder = "Gemini cevabını buraya yapıştır";
+    public const string GeminiTextPlaceholder = "Yapay zekânın (ChatGPT, Gemini vb.) cevabını buraya yapıştır";
     public const string SaveButton = "Kaydet";
     public const string BackToFrameButton = "← Kadrajı değiştir";
     public const string NewNamePreview = "Yeni ad: {0}";
-    public const string GeminiNotRecognized = "Bu bir Gemini cevabına benzemiyor. \"Başlık Önerileri\" ve \"Dosya Adı\" başlıkları bulunamadı.";
+    public const string GeminiNotRecognized = "Bu, AI talimatıyla alınmış bir cevaba benzemiyor. \"Başlık Önerileri\" ve \"Dosya Adı\" başlıkları bulunamadı.";
     public const string GeminiFileNameMissing = "\"Dosya Adı\" başlığının altında bir ad bulunamadı.";
     public const string GeminiOtherClipWarning = "Dikkat: Bu metin başka bir kesite ait olabilir (ad {0} ile başlıyor, bu kesit {1}).";
     public const string TxtOverwriteQuestion = "\"{0}\" zaten var. Yeni metinle değiştirilsin mi?";
@@ -287,8 +289,8 @@ public static class Strings
     public const string ShowDetails = "Ayrıntıları göster";
     public const string Close = "Kapat";
     public const string Copied = "Kopyalandı.";
-    public const string GeminiPromptCopied = "Kopyalandı. Gemini'da yeni bir sohbete ya da Gem talimatına yapıştır.";
-    public const string ClipboardEmpty = "Panoda metin yok. Önce Gemini cevabını kopyala.";
+    public const string GeminiPromptCopied = "Kopyalandı. Kullandığın yapay zekâda (ChatGPT, Gemini vb.) yeni bir sohbete ya da özel talimatlara yapıştır.";
+    public const string ClipboardEmpty = "Panoda metin yok. Önce yapay zekânın cevabını kopyala.";
     public const string ClipboardFailed = "Panoya erişilemedi. Bir saniye sonra tekrar dene.";
     public const string UnexpectedError = "Beklenmeyen bir sorun oluştu. Ayrıntıları göster'e basıp kayda bakabilirsin.";
     public const string ExitWhileBusyQuestion = "Bir işlem sürüyor. İptal edip çıkılsın mı?";

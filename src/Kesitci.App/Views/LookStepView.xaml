@@ -12,12 +12,12 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd" CornerRadius="6" Padding="8,3" Background="#2C2F36" BorderBrush="#3A3E46" BorderThickness="1">
+                        <Border x:Name="Bd" CornerRadius="6" Padding="8,3" Background="{StaticResource SurfaceMuted}" BorderBrush="{StaticResource SurfaceMutedBorder}" BorderThickness="1">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6B7180" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6A4A4D" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#FFD400" />
@@ -40,7 +40,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd" CornerRadius="6" Padding="10,5" Background="Transparent" BorderBrush="#3A3E46" BorderThickness="1">
+                        <Border x:Name="Bd" CornerRadius="6" Padding="10,5" Background="Transparent" BorderBrush="{StaticResource SurfaceMutedBorder}" BorderThickness="1">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -48,9 +48,9 @@
                                 <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1D3557" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoft}" />
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}" />
-                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="Foreground" Value="{StaticResource AccentText}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -62,7 +62,7 @@
             <Setter Property="IsHitTestVisible" Value="False" />
             <Setter Property="Margin" Value="12,0,0,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="#6B7180" />
+            <Setter Property="Foreground" Value="{StaticResource TextPlaceholder}" />
             <Setter Property="FontSize" Value="14" />
         </Style>
 
@@ -134,7 +134,7 @@
                     <Setter TargetName="WordsPanel" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                    <Setter TargetName="Root" Property="Background" Value="#1D2A3D" />
+                    <Setter TargetName="Root" Property="Background" Value="#2A2224" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -167,7 +167,7 @@
                         Value="{Binding LookPreviewSeconds, Delay=150}" ToolTip="{x:Static core:Strings.PreviewMoment}" />
             </DockPanel>
             <!-- 9:16 kutu, kullanılabilir yüksekliğe göre ölçeklenir -->
-            <Border CornerRadius="14" BorderBrush="{StaticResource CardBorder}" BorderThickness="2" Background="#101114"
+            <Border CornerRadius="14" BorderBrush="{StaticResource CardBorder}" BorderThickness="2" Background="{StaticResource VideoBackdrop}"
                     ClipToBounds="True" HorizontalAlignment="Left">
                 <Viewbox Stretch="Uniform">
                     <Grid Width="1080" Height="1920">
@@ -326,7 +326,7 @@
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                            <Setter TargetName="Ring" Property="BorderBrush" Value="White" />
+                                                            <Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource TextPrimary}" />
                                                         </DataTrigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -353,7 +353,7 @@
                     <StackPanel Margin="0,0,12,0">
                         <CheckBox FontSize="17" IsChecked="{Binding LogoEnabled}" Content="{x:Static core:Strings.LogoEnable}" />
                         <DockPanel Margin="0,14,0,0">
-                            <Border DockPanel.Dock="Left" Width="120" Height="80" CornerRadius="8" Background="#2C2F36" Margin="0,0,14,0"
+                            <Border DockPanel.Dock="Left" Width="120" Height="80" CornerRadius="8" Background="{StaticResource SurfaceMuted}" Margin="0,0,14,0"
                                     Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibility}}">
                                 <Image Source="{Binding LogoFile}" Stretch="Uniform" Margin="6" />
                             </Border>
@@ -409,9 +409,9 @@
                                             <ControlTemplate TargetType="Button">
                                                 <StackPanel>
                                                     <Border x:Name="Box" Width="104" Height="160" CornerRadius="8" BorderThickness="3"
-                                                            BorderBrush="Transparent" Background="#3A4A5E" ClipToBounds="True">
+                                                            BorderBrush="Transparent" Background="{StaticResource SurfaceMuted}" ClipToBounds="True">
                                                         <Grid>
-                                                            <TextBlock Text="+" FontSize="40" Foreground="#A3A8B3" HorizontalAlignment="Center"
+                                                            <TextBlock Text="+" FontSize="40" Foreground="{StaticResource TextPlaceholder}" HorizontalAlignment="Center"
                                                                        VerticalAlignment="Center" />
                                                             <Image Source="{Binding Thumbnail}" Stretch="Fill" />
                                                         </Grid>
@@ -456,7 +456,7 @@
                                             <ControlTemplate TargetType="Button">
                                                 <StackPanel>
                                                     <Border x:Name="Box" Width="175" Height="60" CornerRadius="8" BorderThickness="3"
-                                                            BorderBrush="Transparent" Background="#3A4A5E">
+                                                            BorderBrush="Transparent" Background="{StaticResource SurfaceMuted}">
                                                         <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
                                                     </Border>
                                                     <TextBlock Text="{Binding Name}" FontSize="12" Margin="0,4,0,0" TextAlignment="Center"

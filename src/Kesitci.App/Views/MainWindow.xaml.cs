@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Kesitci.App.Services;
 using Kesitci.App.ViewModels;
 using Kesitci.Core;
@@ -20,6 +22,23 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
         Loaded += (_, _) => vm.Initialize();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.Step)) AnimateStepIn();
+        };
+    }
+
+    /// <summary>
+    /// Adım değişince yeni içerik kısa bir belirme ile gelir (220 ms, ease-out, 10 px yukarı kayarak).
+    /// Seyrek bir geçiş olduğu için animasyon uygun; hiçbir zaman etkileşimi engellemez.
+    /// </summary>
+    private void AnimateStepIn()
+    {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = TimeSpan.FromMilliseconds(220);
+        StepHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, 1.0, duration) { EasingFunction = ease });
+        ((TranslateTransform)StepHost.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
+            new DoubleAnimation(10, 0, duration) { EasingFunction = ease });
     }
 
     private void GeminiMenuButton_Click(object sender, RoutedEventArgs e)

@@ -5,7 +5,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel MaxWidth="860" VerticalAlignment="Center">
         <!-- Yarım kalan kesit -->
-        <Border Background="#1D2A3D" CornerRadius="10" Padding="20,12" Margin="0,0,0,16">
+        <Border Background="{StaticResource SurfaceMuted}" CornerRadius="10" Padding="20,12" Margin="0,0,0,16">
             <Border.Style>
                 <Style TargetType="Border">
                     <Style.Triggers>
@@ -52,7 +52,7 @@
                 <!-- Bilgisayardaki video -->
                 <StackPanel Visibility="{Binding IsLocalVideo, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.LocalVideoLabel}" />
-                    <Border Background="#1D2A3D" CornerRadius="8" Padding="16,12">
+                    <Border Background="{StaticResource SurfaceMuted}" CornerRadius="8" Padding="16,12">
                         <TextBlock Text="{Binding LocalVideoName}" FontSize="18" TextTrimming="CharacterEllipsis"
                                    Foreground="{StaticResource TextPrimary}" ToolTip="{Binding LocalVideoPath}" />
                     </Border>
@@ -97,7 +97,7 @@
                 <TextBlock Style="{StaticResource ErrorLine}" Text="{Binding TimeError}" />
 
                 <!-- Önizleme: yerel videoda video, YouTube linkinde arka planda indirilen ses -->
-                <Border Background="#181A1E" CornerRadius="10" Padding="12" Margin="0,12,0,0"
+                <Border Background="{StaticResource SurfaceMuted}" CornerRadius="10" Padding="12" Margin="0,12,0,0"
                         Visibility="{Binding HasPreviewSource, Converter={StaticResource BoolToVisibility}}">
                     <Grid>
                         <Grid.ColumnDefinitions>

@@ -7,8 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>Kesitci</AssemblyName>
+    <ApplicationIcon>Assets\kesitci.ico</ApplicationIcon>
     <RootNamespace>Kesitci.App</RootNamespace>
-    <!-- WPF'in yerleşik Fluent koyu teması (ThemeMode) -->
+    <!-- WPF'in yerleşik Fluent teması (ThemeMode, açık) -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
@@ -20,6 +21,12 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\kesitci.ico" />
+    <Resource Include="Assets\logo-64.png" />
+    <Resource Include="Assets\logo-256.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\gemini-prompt.txt" LogicalName="Kesitci.App.Resources.gemini-prompt.txt" />

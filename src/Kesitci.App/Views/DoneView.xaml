@@ -4,8 +4,8 @@
              xmlns:core="clr-namespace:Kesitci.Core;assembly=Kesitci.Core">
     <Border Style="{StaticResource Card}" MaxWidth="760" VerticalAlignment="Center" Padding="40">
         <StackPanel HorizontalAlignment="Center">
-            <Border Width="84" Height="84" CornerRadius="42" Background="#2F6B47" HorizontalAlignment="Center">
-                <TextBlock Text="✓" FontSize="44" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Border Width="84" Height="84" CornerRadius="42" Background="{StaticResource DoneGreen}" HorizontalAlignment="Center">
+                <TextBlock Text="✓" FontSize="44" Foreground="{StaticResource OnDone}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <TextBlock Text="{Binding CongratsText}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center"
                        Foreground="{StaticResource TextPrimary}" Margin="0,24,0,8" />

@@ -3,14 +3,27 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:Kesitci.Core;assembly=Kesitci.Core"
         Title="{x:Static core:Strings.AboutButton}"
+        Icon="/Assets/kesitci.ico"
         Width="620" Height="640" ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" Background="{StaticResource AppBackground}" FontSize="15">
     <DockPanel Margin="28">
         <Button DockPanel.Dock="Bottom" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Margin="0,16,0,0"
                 Content="{x:Static core:Strings.Close}" IsCancel="True" IsDefault="True" />
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="{x:Static core:Strings.AppName}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
-            <TextBlock x:Name="VersionText" Style="{StaticResource HintText}" Margin="0,2,0,0" />
+            <StackPanel Orientation="Horizontal">
+                <Image Source="/Assets/logo-256.png" Width="72" Height="72" Margin="0,0,16,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static core:Strings.AppName}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                    <TextBlock x:Name="VersionText" Style="{StaticResource HintText}" Margin="0,2,0,0" />
+                </StackPanel>
+            </StackPanel>
+            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="GitHub_Click">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{x:Static core:Strings.AboutGitHub}" />
+                    <TextBlock Text="  ↗" Foreground="{StaticResource TextSecondary}" />
+                </StackPanel>
+            </Button>
+            <TextBlock x:Name="GitHubText" Style="{StaticResource HintText}" Margin="4,6,0,0" FontSize="13" />
             <TextBlock Style="{StaticResource HintText}" Margin="0,14,0,0" TextWrapping="Wrap" FontSize="15"
                        Foreground="{StaticResource WarningText}" Text="{x:Static core:Strings.AboutUsageNote}" />
             <TextBlock Style="{StaticResource FieldLabel}" Margin="0,18,0,6" Text="{x:Static core:Strings.AboutLicensesTitle}" />

@@ -7,17 +7,65 @@
         <ResourceDictionary>
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-            <SolidColorBrush x:Key="AppBackground" Color="#16171A" />
-            <SolidColorBrush x:Key="CardBackground" Color="#202227" />
-            <SolidColorBrush x:Key="CardBorder" Color="#2E3138" />
-            <SolidColorBrush x:Key="TextPrimary" Color="#F2F3F5" />
-            <SolidColorBrush x:Key="TextSecondary" Color="#A3A8B3" />
-            <SolidColorBrush x:Key="Accent" Color="#3D8BFF" />
-            <SolidColorBrush x:Key="AccentHover" Color="#5B9DFF" />
-            <SolidColorBrush x:Key="SuccessText" Color="#5BD68A" />
-            <SolidColorBrush x:Key="WarningText" Color="#F2C14E" />
-            <SolidColorBrush x:Key="ErrorText" Color="#FF7A7A" />
-            <SolidColorBrush x:Key="ErrorBackground" Color="#3A2024" />
+            <!--
+                Koyu YouTube teması: #0F0F0F zemin, koyu yüzeyler, kırmızı vurgu. Öğeler "pastel boya" gibi:
+                yumuşak tonlu, hap biçimli, mat butonlar ve çipler. Kenarlık yerine hafif gölge ve ton farkı.
+            -->
+            <Color x:Key="AccentColor">#FF7B7B</Color>
+            <Color x:Key="ShadowColor">#000000</Color>
+
+            <SolidColorBrush x:Key="AppBackground" Color="#0F0F0F" />
+            <SolidColorBrush x:Key="CardBackground" Color="#1B1B1B" />
+            <SolidColorBrush x:Key="CardBorder" Color="#262626" />
+            <SolidColorBrush x:Key="SurfaceMuted" Color="#242424" />
+            <SolidColorBrush x:Key="SurfaceMutedBorder" Color="#303030" />
+            <SolidColorBrush x:Key="TextPrimary" Color="#F1F1F1" />
+            <SolidColorBrush x:Key="TextSecondary" Color="#AAAAAA" />
+            <SolidColorBrush x:Key="TextPlaceholder" Color="#717171" />
+            <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}" />
+            <SolidColorBrush x:Key="AccentHover" Color="#FF9696" />
+            <SolidColorBrush x:Key="AccentSoft" Color="#3A2326" />
+            <SolidColorBrush x:Key="AccentText" Color="#FFA3A3" />
+            <!-- Pastel butonların üstündeki koyu yazı (pastel boya gibi mat, okunaklı) -->
+            <SolidColorBrush x:Key="OnPastel" Color="#2A1113" />
+            <LinearGradientBrush x:Key="PastelPrimary" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF9E95" Offset="0" />
+                <GradientStop Color="#FF7383" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="StepIdle" Color="#212121" />
+            <SolidColorBrush x:Key="StepIdleCircle" Color="#323232" />
+            <SolidColorBrush x:Key="StepLine" Color="#3A3A3A" />
+            <SolidColorBrush x:Key="DoneGreen" Color="#8EDDB0" />
+            <SolidColorBrush x:Key="OnDone" Color="#0F2A1C" />
+            <SolidColorBrush x:Key="SuccessText" Color="#8EDDB0" />
+            <SolidColorBrush x:Key="SuccessBackground" Color="#16291F" />
+            <SolidColorBrush x:Key="WarningText" Color="#FFD27A" />
+            <SolidColorBrush x:Key="ErrorText" Color="#FF8F8F" />
+            <SolidColorBrush x:Key="ErrorBackground" Color="#3A1E21" />
+            <SolidColorBrush x:Key="HoverOverlay" Color="#333333" />
+            <SolidColorBrush x:Key="VideoBackdrop" Color="#000000" />
+
+            <DropShadowEffect x:Key="SoftShadow" Color="{StaticResource ShadowColor}" BlurRadius="30" ShadowDepth="8" Direction="270"
+                              Opacity="0.45" />
+            <DropShadowEffect x:Key="ButtonShadow" Color="#FF7B7B" BlurRadius="22" ShadowDepth="0" Opacity="0.28" />
+
+            <!-- Basınca küçülme (0.97, 110 ms ease-out), bırakınca daha yavaş geri dönüş -->
+            <Storyboard x:Key="PressIn">
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.97" Duration="0:0:0.11">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.97" Duration="0:0:0.11">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
+            <Storyboard x:Key="PressOut">
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.16">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.16">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
 
             <Style x:Key="PageTitle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="26" />
@@ -28,6 +76,7 @@
 
             <Style x:Key="FieldLabel" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="Medium" />
                 <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
                 <Setter Property="Margin" Value="2,0,0,6" />
             </Style>
@@ -60,32 +109,83 @@
                 <Setter Property="Background" Value="{StaticResource CardBackground}" />
                 <Setter Property="BorderBrush" Value="{StaticResource CardBorder}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="CornerRadius" Value="20" />
                 <Setter Property="Padding" Value="28" />
+                <Setter Property="Effect" Value="{StaticResource SoftShadow}" />
+            </Style>
+
+            <!-- İç paneller (önizleme kutusu, yarım kalan kesit bandı vb.) -->
+            <Style x:Key="MutedPanel" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource SurfaceMuted}" />
+                <Setter Property="BorderBrush" Value="{StaticResource SurfaceMutedBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
             </Style>
 
             <!-- Adımın tek, büyük, belirgin ana butonu -->
             <Style x:Key="PrimaryButton" TargetType="Button">
-                <Setter Property="Foreground" Value="White" />
-                <Setter Property="Background" Value="{StaticResource Accent}" />
+                <Setter Property="Foreground" Value="{StaticResource OnPastel}" />
+                <Setter Property="Background" Value="{StaticResource PastelPrimary}" />
                 <Setter Property="FontSize" Value="20" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Padding" Value="40,16" />
                 <Setter Property="MinWidth" Value="260" />
                 <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform />
+                    </Setter.Value>
+                </Setter>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10"
-                                    Padding="{TemplateBinding Padding}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
+                            <Grid>
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="30"
+                                        Effect="{StaticResource ButtonShadow}" />
+                                <!-- Üstte hafif parlaklık: mat pastel boya hissi -->
+                                <Border CornerRadius="30" IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#33FFFFFF" Offset="0" />
+                                            <GradientStop Color="#00FFFFFF" Offset="0.55" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Border x:Name="Hover" Background="White" CornerRadius="30" Opacity="0" />
+                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHover}" />
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0.14"
+                                                                 Duration="0:0:0.15" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.EnterActions>
+                                    <Trigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0"
+                                                                 Duration="0:0:0.15" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.ExitActions>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard Storyboard="{StaticResource PressIn}" />
+                                    </Trigger.EnterActions>
+                                    <Trigger.ExitActions>
+                                        <BeginStoryboard Storyboard="{StaticResource PressOut}" />
+                                    </Trigger.ExitActions>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter TargetName="Bd" Property="Opacity" Value="0.35" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#3A2A2B" />
+                                    <Setter TargetName="Bd" Property="Effect" Value="{x:Null}" />
+                                    <Setter Property="Foreground" Value="#7A6264" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -93,17 +193,75 @@
                 </Setter>
             </Style>
 
-            <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <!-- İkincil butonlar: beyaz, ince sıcak kenar, basınca küçülür -->
+            <Style x:Key="SecondaryButton" TargetType="Button">
                 <Setter Property="FontSize" Value="15" />
                 <Setter Property="Padding" Value="16,8" />
                 <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                <Setter Property="Background" Value="#272727" />
+                <Setter Property="BorderBrush" Value="#272727" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform />
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1" CornerRadius="20" />
+                                <Border x:Name="Hover" Background="{StaticResource HoverOverlay}" CornerRadius="20" Margin="1" Opacity="0" />
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#4A3537" />
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1"
+                                                                 Duration="0:0:0.15" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.EnterActions>
+                                    <Trigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0"
+                                                                 Duration="0:0:0.15" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.ExitActions>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard Storyboard="{StaticResource PressIn}" />
+                                    </Trigger.EnterActions>
+                                    <Trigger.ExitActions>
+                                        <BeginStoryboard Storyboard="{StaticResource PressOut}" />
+                                    </Trigger.ExitActions>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
-            <Style x:Key="StepperButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style x:Key="StepperButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
                 <Setter Property="FontSize" Value="20" />
                 <Setter Property="Width" Value="46" />
+                <Setter Property="Padding" Value="0" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
-                <Setter Property="Cursor" Value="Hand" />
             </Style>
 
             <Style x:Key="LinkButton" TargetType="Button">
@@ -113,13 +271,13 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd" Background="Transparent" Padding="12,8" CornerRadius="6">
+                            <Border x:Name="Bd" Background="Transparent" Padding="12,8" CornerRadius="18">
                                 <ContentPresenter />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="#2A2D33" />
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoft}" />
+                                    <Setter Property="Foreground" Value="{StaticResource AccentText}" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter Property="Opacity" Value="0.4" />

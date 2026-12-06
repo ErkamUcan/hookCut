@@ -41,6 +41,21 @@ public sealed class UiService(IAppLog log, SettingsService settings)
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
     }
 
+    public void ShowAbout() => new AboutWindow { Owner = Owner }.ShowDialog();
+
+    /// <summary>Bağlantıyı varsayılan tarayıcıda açar.</summary>
+    public void OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            log.Error("Bağlantı açılamadı: " + url, ex);
+        }
+    }
+
     public string? PickImageFile(string title)
     {
         var dialog = new OpenFileDialog { Title = title, Filter = Strings.ImageFilter };
