@@ -38,8 +38,16 @@
    - **Otomatik altyazı** (Whisper, internetsiz çalışır): kelime kelime vurgulu, 5 hazır stil, 6 yazı tipi, boyut/konum/renk ayarı.
      Satırlar kolayca düzeltilir, kelimeye tıklayınca vurgulanır, **Arapça ayet/hadis** satırı ve meali eklenebilir.
      Dini terimler listesi ve "hep böyle düzelt" kuralları.
+   - **Hazır altyazı**: bilgisayardaki .srt / .vtt / .ass dosyası ya da **YouTube videosunun altyazısı**; yalnızca kesitin
+     aralığı alınır, satırlar aynı ekranda düzeltilir.
+   - **Ekran yazısı**: altyazıdan bağımsız, **11 animasyonlu yazı** (netleşerek belirme, kelime kelime yükselme, perde
+     açılışı, vurgu kalemi, sinema jeneriği, belgesel künyesi, alıntı, yer/tarih damgası…), 5 kademe hız ve her animasyon
+     için kullanım ipucu.
+   - **Giriş/çıkış efektleri** (7 çeşit: siyahtan açılma, bulanıktan netleşme, yavaş yakınlaşma, sinema bantları, ışık
+     sızması, siyah-beyazdan renge…); ses de birlikte yumuşar.
    - **Logo**, **çerçeve** (8 hazır + kendi çerçeven) ve **abone ol animasyonu** (4 çeşit).
-   - Önizleme sonuçla birebir aynıdır; **▶ Oynat** ile altyazılı ve sesli izlersin.
+   - Önizleme sonuçla birebir aynıdır ve **hızlıdır** (düşük çözünürlüklü önizleme kopyası, son video tam kalite);
+     **▶ Oynat** ile altyazılı ve sesli izlersin.
 4. **Metin** — Yapay zekâdan (ChatGPT, Gemini vb.) aldığın başlık/açıklama metnini yapıştır; klasör ve dosyalar otomatik
    adlandırılır. İstersen metinsiz bitir.
 
@@ -84,8 +92,14 @@ YouTube kurallarına ve telif haklarına aykırı olabilir.
 3. **Look** — Optional:
    - **Auto subtitles** (Whisper, works offline): word-by-word highlight, 5 presets, 6 fonts, size/position/color.
      Easy line editing, click a word to emphasize it, Arabic verse lines with translation, custom terms and corrections.
+   - **Existing subtitles**: load an .srt / .vtt / .ass file or **the YouTube video's subtitles**; only the clip's part is used.
+   - **On-screen text**: **11 animated text styles** independent of subtitles (blur in, word-by-word rise, mask reveal,
+     highlighter, cinema title, lower third, quote, place/date stamp…), 5 speed levels and a usage tip for each.
+   - **Intro/outro effects** (7 styles: fade from black, blur to focus, slow push, cinema bars, light leak,
+     black & white to color…); audio fades along.
    - **Logo**, **frames** (8 built-in + your own) and **subscribe animations** (4 styles).
-   - The preview matches the output exactly; **▶ Play** shows it with subtitles and sound.
+   - The preview matches the output exactly and is **fast** (low-resolution preview copy, full-quality output);
+     **▶ Play** shows it with subtitles and sound.
 4. **Text** — Paste the title/description you got from an AI (ChatGPT, Gemini, …); the folder and files are named
    automatically. Or finish without text.
 
