@@ -117,6 +117,7 @@ public sealed partial class MainViewModel
     private void BackToClip()
     {
         var clip = _clip!;
+        DiscardPreviewProxy(); // proxy üretimi kesiti okuyor olabilir; silmeden önce durdur
         if (_clipDownloadedThisSession)
         {
             var delete = _ui.AskYesNoCancel(string.Format(Strings.BackDeleteQuestion, Path.GetFileName(clip.Folder)));

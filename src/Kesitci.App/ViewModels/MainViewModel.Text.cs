@@ -139,6 +139,7 @@ public sealed partial class MainViewModel
     private void StartNewClip(bool keepLink)
     {
         _clip = null;
+        DiscardPreviewProxy();
         _sourceInfo = null;
         FrameImage = null;
         GeminiText = "";

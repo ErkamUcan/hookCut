@@ -72,6 +72,19 @@ public class CropMathTests
         Assert.EndsWith("[v3]ass=altyazi.ass:fontsdir=fonts,format=yuv420p[vout]", graph.Filter);
     }
 
+    [Fact]
+    public void Preview_scale_shrinks_whole_graph_not_just_output()
+    {
+        // Önizleme baştan 540x960 çizilir (hızlı); kadraj, kenar boşlukları ve logo genişliği aynı oranda küçülür.
+        var layers = new RenderLayers(Logo: new ImageOverlay(@"C:\logo.png", OverlayPosition.TopRight, 22));
+        var graph = RenderComposer.Build(1400, 704, layers, "altyazi.ass", RenderComposer.PreviewScale);
+
+        Assert.StartsWith("[0:v]split[a][b];[a]scale=540:960:force_original_aspect_ratio=increase,crop=540:960,boxblur=12:2[bg];" +
+            "[b]scale=-2:700,crop=540:700:352:0[fg]", graph.Filter);
+        Assert.Contains("[1:v]scale=118:-1,format=rgba[l0];[v0][l0]overlay=W-w-25:45[v1]", graph.Filter);
+        Assert.EndsWith("[v1]ass=altyazi.ass:fontsdir=fonts,format=yuv420p[vout]", graph.Filter);
+    }
+
     [Theory]
     [InlineData(SubscribeTiming.Start, 60, new[] { 2.0 })]
     [InlineData(SubscribeTiming.End, 60, new[] { 56.5 })]

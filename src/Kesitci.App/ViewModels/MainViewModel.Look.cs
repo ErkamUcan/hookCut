@@ -147,6 +147,7 @@ public sealed partial class MainViewModel
             : LookDuration / 2;
         LookPreviewImage = null;
         Step = Step.Look;
+        EnsurePreviewProxy(clip.HorizontalPath);
         ScheduleLookUpdate();
     }
 
@@ -338,13 +339,65 @@ public sealed partial class MainViewModel
 
     // ---- Önizleme ----
 
+    private string? _proxySource;
+    private string? _proxyPath;
+    private bool _proxyReady;
+    private CancellationTokenSource? _proxyCts;
+
+    /// <summary>Önizlemelerin okuyacağı dosya: proxy hazırsa o (çok daha hızlı), değilse asıl kesit.</summary>
+    private string PreviewInput(Clip clip) =>
+        _proxyReady && _proxySource == clip.HorizontalPath && _proxyPath is not null ? _proxyPath : clip.HorizontalPath;
+
+    /// <summary>Kesitin düşük çözünürlüklü önizleme kopyasını arka planda bir kez hazırlar.</summary>
+    private async void EnsurePreviewProxy(string source)
+    {
+        if (_proxySource == source) return;
+        DiscardPreviewProxy();
+        _proxySource = source;
+        var path = _proxyPath = TempFiles.NewPath(".mp4");
+        var cts = _proxyCts = new CancellationTokenSource();
+        try
+        {
+            await _render.CreateProxyAsync(source, path, cts.Token);
+            if (cts.IsCancellationRequested || _proxyPath != path) return;
+            _proxyReady = true;
+            ScheduleLookUpdate();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            // Proxy yoksa önizleme asıl dosyadan (daha yavaş) çizilmeye devam eder.
+            _log.Error("Önizleme kopyası hazırlanamadı.", ex);
+        }
+        finally
+        {
+            if (_proxyCts == cts) _proxyCts = null;
+            cts.Dispose();
+        }
+    }
+
+    private void DiscardPreviewProxy()
+    {
+        _proxyCts?.Cancel();
+        if (_proxyPath is { } old)
+        {
+            try { File.Delete(old); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        _proxySource = _proxyPath = null;
+        _proxyReady = false;
+    }
+
     /// <summary>Değişiklikleri kısa bir beklemeyle toplar: altyazıyı kaydeder ve önizleme karesini yeniler.</summary>
     private void ScheduleLookUpdate()
     {
         if (Step != Step.Look) return;
         if (_lookTimer is null)
         {
-            _lookTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+            _lookTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
             _lookTimer.Tick += async (_, _) =>
             {
                 _lookTimer.Stop();
@@ -368,7 +421,7 @@ public sealed partial class MainViewModel
 
         _lookPreviewCts?.Cancel();
         var cts = _lookPreviewCts = new CancellationTokenSource();
-        var request = new RenderRequest(_clip.HorizontalPath, "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
+        var request = new RenderRequest(PreviewInput(_clip), "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
             BuildLayers());
         var png = TempFiles.NewPath(".png");
         try
@@ -432,7 +485,7 @@ public sealed partial class MainViewModel
         var seconds = Math.Min(10, LookDuration - from);
         if (seconds < 0.5) (from, seconds) = (Math.Max(0, LookDuration - 10), Math.Min(10, LookDuration));
         var output = TempFiles.NewPath(".mp4");
-        var request = new RenderRequest(_clip.HorizontalPath, "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
+        var request = new RenderRequest(PreviewInput(_clip), "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
             BuildLayers());
 
         IsPreparingPlayback = true;

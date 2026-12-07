@@ -20,6 +20,12 @@ public interface IVerticalRenderService
 
     /// <summary>Oynatma önizlemesi: verilen andan başlayan kısa, küçük boyutlu, sesli bir klip (aynı filtreyle).</summary>
     Task RenderPreviewClipAsync(RenderRequest request, double fromSeconds, double seconds, string outputMp4, CancellationToken ct);
+
+    /// <summary>
+    /// Önizlemeler için kesitin düşük çözünürlüklü, sık anahtar kareli kopyasını üretir (proxy). Önizleme karesi ve oynatma
+    /// bundan çok daha hızlı çizilir; son video her zaman asıl dosyadan üretilir.
+    /// </summary>
+    Task CreateProxyAsync(string input, string outputMp4, CancellationToken ct);
 }
 
 public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runner, IAppLog log) : IVerticalRenderService
@@ -48,7 +54,8 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         var assFile = PrepareSubtitles(request.Subtitles, PreviewAssName);
-        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile);
+        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile,
+            RenderComposer.PreviewScale);
 
         // -copyts: kare kendi zamanını korur; altyazı ve animasyon o anki hallerini gösterir.
         List<string> args = ["-hide_banner", "-nostdin", "-y", "-ss", Seconds(atSeconds), "-copyts", "-i", request.Input];
@@ -63,7 +70,8 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         var assFile = PrepareSubtitles(request.Subtitles, ClipAssName);
-        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile, (540, 960));
+        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile,
+            RenderComposer.PreviewScale);
 
         List<string> args =
         [
@@ -83,6 +91,31 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
 
         var result = await runner.RunAsync(ffmpeg, args, null, ct, workingDirectory: AppPaths.RenderDir.CreateAndReturn());
         if (!result.Success || !File.Exists(outputMp4)) throw new UserFacingException(Strings.PlaybackPreviewFailed);
+    }
+
+    public async Task CreateProxyAsync(string input, string outputMp4, CancellationToken ct)
+    {
+        var ffmpeg = tools.Require(Tool.Ffmpeg);
+        var temp = outputMp4 + ".yapiliyor.mp4";
+        // 720 satır, önizlemenin 540x960 ön planı (en fazla ~960 satır) için yeterli; yarım saniyede bir anahtar kare
+        // sayesinde istenen ana atlamak neredeyse anlık.
+        string[] args =
+        [
+            "-hide_banner", "-nostdin", "-y", "-i", input,
+            "-map", "0:v:0", "-map", "0:a?", "-vf", "scale=-2:'min(720,ih)'",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-force_key_frames", "expr:gte(t,n_forced*0.5)",
+            "-c:a", "aac", "-b:a", "96k", temp,
+        ];
+        try
+        {
+            var result = await runner.RunAsync(ffmpeg, args, null, ct);
+            if (!result.Success || !File.Exists(temp)) throw new UserFacingException(Strings.PreviewFailed);
+            File.Move(temp, outputMp4, overwrite: true);
+        }
+        finally
+        {
+            TryDelete(temp);
+        }
     }
 
     public async Task RenderAsync(RenderRequest request, IProgress<TaskProgress> progress, CancellationToken ct)
