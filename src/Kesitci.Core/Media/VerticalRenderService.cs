@@ -89,7 +89,8 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
         [
             // Zaman damgaları sıfırdan başlasın ki oynatıcı baştan oynatsın.
             "-filter_complex", graph.Filter.Replace(RenderComposer.OutputLabel, ",setpts=PTS-STARTPTS" + RenderComposer.OutputLabel),
-            "-map", RenderComposer.OutputLabel, "-map", "0:a?", "-af", "asetpts=PTS-STARTPTS",
+            "-map", RenderComposer.OutputLabel, "-map", "0:a?",
+            "-af", (Transitions.AudioFilter(request.Layers?.Transitions) is { } fades ? fades + "," : "") + "asetpts=PTS-STARTPTS",
             "-t", Seconds(seconds),
             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-c:a", "aac", "-b:a", "128k",
             outputMp4,
@@ -143,7 +144,14 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
             "-filter_complex", graph.Filter,
             "-map", RenderComposer.OutputLabel, "-map", "0:a?",
             "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
-            "-c:a", "copy",
+        ]);
+        // Giriş/çıkışta ses de yumuşar; bunun için ses yeniden kodlanır (yoksa olduğu gibi kopyalanır).
+        if (Transitions.AudioFilter(request.Layers?.Transitions) is { } audioFades)
+            args.AddRange(["-af", audioFades, "-c:a", "aac", "-b:a", "192k"]);
+        else
+            args.AddRange(["-c:a", "copy"]);
+        args.AddRange(
+        [
             "-progress", "pipe:1",
             temp,
         ]);

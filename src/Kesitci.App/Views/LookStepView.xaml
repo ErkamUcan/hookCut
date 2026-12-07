@@ -187,6 +187,32 @@
                     Command="{Binding DataContext.SetTextAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding Hex}" />
         </DataTemplate>
+
+        <!-- Seçim hapı (giriş/çıkış efekti ve süre): IsSelected olan vurgulu -->
+        <Style x:Key="ChoicePill" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="14" Padding="12,5" Background="{StaticResource SurfaceMuted}"
+                                BorderBrush="{StaticResource SurfaceMutedBorder}" BorderThickness="1">
+                            <TextBlock x:Name="Label" Text="{TemplateBinding Content}" FontSize="13" Foreground="{StaticResource TextPrimary}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6A4A4D" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoft}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                <Setter TargetName="Label" Property="Foreground" Value="{StaticResource AccentText}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -582,6 +608,108 @@
                         </StackPanel>
                     </ScrollViewer>
                 </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{x:Static core:Strings.TabTransitions}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                    <StackPanel Margin="0,0,12,0">
+                        <!-- Genel kurallar -->
+                        <Border Padding="12,10" CornerRadius="10" Background="{StaticResource SurfaceMuted}">
+                            <StackPanel>
+                                <TextBlock FontSize="13" TextWrapping="Wrap" Text="{x:Static core:Strings.TransRuleShort}" />
+                                <TextBlock FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0" Text="{x:Static core:Strings.TransRuleLoop}" />
+                                <TextBlock FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0" Text="{x:Static core:Strings.TransRuleMatch}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Giriş -->
+                        <DockPanel Margin="0,16,0,6">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="13"
+                                    Content="{x:Static core:Strings.TransPlayIntro}" Command="{Binding PlayIntroCommand}" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center" Text="{x:Static core:Strings.TransIntro}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding IntroChoices}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:TransitionChoice}">
+                                    <Button Style="{StaticResource ChoicePill}" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}"
+                                            Content="{Binding Name}" CommandParameter="{Binding Id}"
+                                            Command="{Binding DataContext.SelectIntroCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Margin="0,2,0,0">
+                            <TextBlock DockPanel.Dock="Left" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,6"
+                                       Foreground="{StaticResource TextSecondary}" Text="{x:Static core:Strings.TransDuration}" />
+                            <ItemsControl ItemsSource="{Binding IntroDurations}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:DurationChoice}">
+                                        <Button Style="{StaticResource ChoicePill}" AutomationProperties.Name="{Binding Name}" Content="{Binding Name}"
+                                                CommandParameter="{Binding Seconds}"
+                                                Command="{Binding DataContext.SelectIntroDurationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                        <Border Margin="0,4,0,0" Padding="12,10" CornerRadius="10" Background="{StaticResource AccentSoft}">
+                            <TextBlock FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource AccentText}" Text="{Binding IntroInfo}" />
+                        </Border>
+
+                        <!-- Çıkış -->
+                        <DockPanel Margin="0,18,0,6">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="13"
+                                    Content="{x:Static core:Strings.TransPlayOutro}" Command="{Binding PlayOutroCommand}" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center" Text="{x:Static core:Strings.TransOutro}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding OutroChoices}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:TransitionChoice}">
+                                    <Button Style="{StaticResource ChoicePill}" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}"
+                                            Content="{Binding Name}" CommandParameter="{Binding Id}"
+                                            Command="{Binding DataContext.SelectOutroCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Margin="0,2,0,0">
+                            <TextBlock DockPanel.Dock="Left" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,6"
+                                       Foreground="{StaticResource TextSecondary}" Text="{x:Static core:Strings.TransDuration}" />
+                            <ItemsControl ItemsSource="{Binding OutroDurations}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:DurationChoice}">
+                                        <Button Style="{StaticResource ChoicePill}" AutomationProperties.Name="{Binding Name}" Content="{Binding Name}"
+                                                CommandParameter="{Binding Seconds}"
+                                                Command="{Binding DataContext.SelectOutroDurationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                        <Border Margin="0,4,0,0" Padding="12,10" CornerRadius="10" Background="{StaticResource AccentSoft}">
+                            <TextBlock FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource AccentText}" Text="{Binding OutroInfo}" />
+                        </Border>
+
+                        <TextBlock Style="{StaticResource HintText}" FontSize="13" TextWrapping="Wrap" Margin="0,14,0,8"
+                                   Text="{x:Static core:Strings.TransAudioNote}" />
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
 
             <TabItem Header="{x:Static core:Strings.TabLogo}">

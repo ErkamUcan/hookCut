@@ -13,10 +13,12 @@ public sealed record ImageOverlay(string Path, OverlayPosition Position, int Wid
 /// <summary>PNG kare dizisinden animasyon (ör. abone ol). Start: videonun kaçıncı saniyesinde başlayacağı.</summary>
 public sealed record AnimationOverlay(string FramePattern, int FrameRate, double Start, OverlayPosition Position, int WidthPercent);
 
-public sealed record RenderLayers(ImageOverlay? Frame = null, ImageOverlay? Logo = null, IReadOnlyList<AnimationOverlay>? Animations = null)
+/// <param name="Transitions">Videonun giriş/çıkış efekti; null ise yok.</param>
+public sealed record RenderLayers(ImageOverlay? Frame = null, ImageOverlay? Logo = null, IReadOnlyList<AnimationOverlay>? Animations = null,
+    TransitionSpec? Transitions = null)
 {
     public static readonly RenderLayers None = new();
-    public bool IsEmpty => Frame is null && Logo is null && (Animations is null || Animations.Count == 0);
+    public bool IsEmpty => Frame is null && Logo is null && (Animations is null || Animations.Count == 0) && Transitions is not { HasAny: true };
 }
 
 /// <summary>
@@ -96,6 +98,19 @@ public static class RenderComposer
         var tail = new List<string>();
         if (textAssFile is not null) tail.Add($"ass={textAssFile}:fontsdir={FontStore.DirName}");
         if (assFile is not null) tail.Add($"ass={assFile}:fontsdir={FontStore.DirName}");
+
+        // Giriş/çıkış efekti her şey çizildikten sonra: altyazı ve yazılar da kararır, bulanıklaşır.
+        if (layers.Transitions is { HasAny: true } transitions)
+        {
+            if (tail.Count > 0)
+            {
+                sb.Append($";[{current}]{string.Join(',', tail)}[vt]");
+                current = "vt";
+                tail.Clear();
+            }
+            Transitions.AppendVideo(sb, inputs, ref current, ref inputIndex, transitions, w, h, scale);
+        }
+
         tail.Add("format=yuv420p");
         sb.Append($";[{current}]{string.Join(',', tail)}{OutputLabel}");
 

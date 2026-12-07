@@ -32,6 +32,9 @@ public sealed class AppSettings
 
     public Media.LayerSettings Layers { get; set; } = new();
 
+    /// <summary>Videonun giriş/çıkış efekti (kanal şablonu).</summary>
+    public Media.TransitionSettings Transitions { get; set; } = new();
+
     public string EffectiveOutputRoot => string.IsNullOrWhiteSpace(OutputRoot) ? AppPaths.DefaultOutputRoot : OutputRoot;
 
     public AppSettings Clone()
@@ -39,6 +42,7 @@ public sealed class AppSettings
         var copy = (AppSettings)MemberwiseClone();
         copy.SubtitleStyle = SubtitleStyle.Clone();
         copy.Layers = Layers.Clone();
+        copy.Transitions = Transitions.Clone();
         return copy;
     }
 }

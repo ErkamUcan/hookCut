@@ -253,7 +253,7 @@ public sealed partial class MainViewModel
                 animations.Add(new AnimationOverlay(pattern, OverlayAssets.FrameRate, start, SubscribePosition, SubscribeSize));
         }
 
-        return new RenderLayers(frame, logo, animations);
+        return new RenderLayers(frame, logo, animations, BuildTransitions());
     }
 
     private string? SafeAsset(Func<string> create)

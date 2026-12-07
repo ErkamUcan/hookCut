@@ -49,6 +49,28 @@ public static class OverlayAssets
 
     // ---- Çerçeveler ----
 
+    /// <summary>Giriş/çıkıştaki "ışık sızması": ortası sıcak turuncu, kenarlara doğru saydamlaşan yuvarlak ışık.</summary>
+    public static string LightLeakPath()
+    {
+        var path = Path.Combine(Root, "light-leak.png");
+        if (File.Exists(path)) return path;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        Save(Render(800, 800, dc =>
+        {
+            var brush = new RadialGradientBrush
+            {
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(242, 255, 170, 80), 0),
+                    new GradientStop(Color.FromArgb(140, 255, 110, 40), 0.45),
+                    new GradientStop(Color.FromArgb(0, 255, 90, 30), 1),
+                },
+            };
+            dc.DrawEllipse(brush, null, new Point(400, 400), 400, 400);
+        }), path);
+        return path;
+    }
+
     public static string FramePath(string key)
     {
         var path = Path.Combine(Root, "frames", key + ".png");

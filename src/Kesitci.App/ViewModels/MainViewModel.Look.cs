@@ -141,6 +141,7 @@ public sealed partial class MainViewModel
         LoadLayers(_settings.Current.Layers);
         SetDocument(LoadSubtitleDocument(clip));
         LoadTexts(clip);
+        LoadTransitions(_settings.Current.Transitions);
         SubtitlesEnabled = clip.State.SubtitlesEnabled;
         LookDuration = Math.Max(1, _sourceInfo!.Duration.TotalSeconds);
         LookPreviewSeconds = _subtitles?.VisibleLines.FirstOrDefault() is { } first

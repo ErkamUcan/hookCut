@@ -211,6 +211,52 @@ public static class Strings
     public static string TabFrame => L("Çerçeve", "Frame");
     public static string TabSubscribe => L("Abone ol", "Subscribe");
 
+    // ---- Giriş / çıkış (Faz 11) ----
+    public static string TabTransitions => L("Giriş/çıkış", "Intro/outro");
+    public static string TransIntro => L("Giriş", "Intro");
+    public static string TransOutro => L("Çıkış", "Outro");
+    public static string TransDuration => L("Süre", "Duration");
+    public static string TransPlayIntro => L("▶ Girişi oynat", "▶ Play intro");
+    public static string TransPlayOutro => L("▶ Çıkışı oynat", "▶ Play outro");
+    public static string TransRuleShort => L("Girişi kısa tut: Shorts'ta izleyici ilk saniyede karar verir. Girişte 0,5 sn çoğu zaman yeter; çıkış daha uzun olabilir.",
+        "Keep the intro short: Shorts viewers decide in the first second. 0.5 s is usually enough; the outro can be longer.");
+    public static string TransRuleLoop => L("Döngüyü düşün: Shorts bitince başa sarar. Çıkışta kararma seçtiysen girişte de kararma seç; tekrar başlarken geçiş doğal görünür.",
+        "Think of the loop: Shorts restart when they end. If the outro fades to black, fade in from black too so the loop feels natural.");
+    public static string TransRuleMatch => L("Yazıyla eşleştir: sinema bantları \"Sinema jeneriği\" yazısıyla, siyah-beyaz \"Yer / tarih damgası\" ile çok iyi gider.",
+        "Match your text: cinema bars pair well with \"Cinema title\", black and white with \"Place / date stamp\".");
+    public static string TransAudioNote => L("Ses de görüntüyle birlikte yumuşakça açılıp kapanır. Seçim bir sonraki videoda da hazır gelir.",
+        "Audio fades together with the picture. Your choice is remembered for the next video.");
+
+    public static string TransNone => L("Yok", "None");
+    public static string TransNoneDesc => L("Video doğrudan başlar ve biter.", "The video starts and ends without an effect.");
+    public static string TransNoneTip => L("Kanca cümlesi ilk karede başlıyorsa efektsiz başlamak da güçlü bir seçimdir.",
+        "If your hook starts on the very first frame, starting without an effect is a strong choice too.");
+    public static string TransDip => L("Siyahtan açılma / kararma", "Fade from / to black");
+    public static string TransDipDesc => L("Klasik ve en güvenli seçim. Görüntü ve ses birlikte açılıp kapanır.", "Classic and safest. Picture and sound fade together.");
+    public static string TransDipTip => L("Kararsız kaldığında bunu seç. Girişte 0,5 sn, çıkışta 1 sn iyi bir başlangıç.",
+        "When unsure, pick this. 0.5 s in and 1 s out is a good start.");
+    public static string TransBlur => L("Bulanıktan netleşme", "Blur to focus");
+    public static string TransBlurDesc => L("Görüntü yumuşak bir bulanıklıktan netleşir; sonunda tersine dağılır.", "The picture comes into focus from a soft blur; at the end it dissolves back.");
+    public static string TransBlurTip => L("Sakin, düşündürücü bir sözle başlayan kesitlerde çok yakışır.", "Suits clips that open with a calm, thoughtful line.");
+    public static string TransPush => L("Yavaş yakınlaşma", "Slow push");
+    public static string TransPushDesc => L("Görüntü biraz yakından başlar ve yerine oturur; çıkışta hafifçe yaklaşıp kararır.", "Starts slightly zoomed in and settles; at the end it pushes in and fades.");
+    public static string TransPushTip => L("Güçlü bir kanca cümlesiyle başlayan kesitlere enerji katar.", "Adds energy to clips that open with a strong hook.");
+    public static string TransFlash => L("Yumuşak ışık", "Soft light");
+    public static string TransFlashDesc => L("Kısa ve yumuşak bir beyaz ışıkla açılır, beyaza söner.", "Opens from a soft white light and ends into white.");
+    public static string TransFlashTip => L("Vurucu bir ayet ya da cümle için. Sık kullanma, etkisi azalır.", "For a striking verse or line. Don't overuse it.");
+    public static string TransBars => L("Sinema bantları", "Cinema bars");
+    public static string TransBarsDesc => L("Üstten ve alttan siyah bantlar perde gibi açılır, sonda kapanır.", "Black bars open like a curtain and close at the end.");
+    public static string TransBarsTip => L("Hikâye anlatan kesitler için. \"Sinema jeneriği\" yazısıyla birlikte kullan; 1–1,5 sn ile daha güzel görünür.",
+        "For storytelling clips. Pair with the \"Cinema title\" text; looks best at 1–1.5 s.");
+    public static string TransLeak => L("Işık sızması", "Light leak");
+    public static string TransLeakDesc => L("Eski film makinelerindeki gibi sıcak, turuncu bir ışık görüntünün üzerinden geçer.", "A warm, orange glow passes over the picture like old film.");
+    public static string TransLeakTip => L("Duygusal anlatımlar, hatıralar ve sıcak sahneler için. 1–1,5 sn ile daha güzel görünür.",
+        "For emotional stories, memories and warm scenes. Looks best at 1–1.5 s.");
+    public static string TransMono => L("Siyah-beyazdan renge", "Black & white to color");
+    public static string TransMonoDesc => L("Video siyah-beyaz başlar ve yavaşça renklenir; sonda renk çekilip kararır.", "Starts in black and white and slowly gains color; at the end the color drains away.");
+    public static string TransMonoTip => L("Tarihî anlatımlar ve \"bir zamanlar\" diye başlayan kesitler için. \"Yer / tarih damgası\" ile eşleştir.",
+        "For historical stories. Pair with the \"Place / date stamp\" text.");
+
     // ---- Yazı katmanı (Faz 10) ----
     public static string TabTexts => L("Ekran yazısı", "On-screen text");
     public static string TextsHint => L("Videoya altyazıdan bağımsız, animasyonlu yazı ekle. İpucu: bir videoda en fazla iki farklı animasyon kullan; tutarlılık daha şık görünür.",
