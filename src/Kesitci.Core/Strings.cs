@@ -210,6 +210,115 @@ public static class Strings
     public static string TabLogo => L("Logo", "Logo");
     public static string TabFrame => L("Çerçeve", "Frame");
     public static string TabSubscribe => L("Abone ol", "Subscribe");
+
+    // ---- Yazı katmanı (Faz 10) ----
+    public static string TabTexts => L("Ekran yazısı", "On-screen text");
+    public static string TextsHint => L("Videoya altyazıdan bağımsız, animasyonlu yazı ekle. İpucu: bir videoda en fazla iki farklı animasyon kullan; tutarlılık daha şık görünür.",
+        "Add animated text, separate from subtitles. Tip: use at most two different animations in one video; consistency looks more polished.");
+    public static string TextAdd => L("+ Yazı ekle", "+ Add text");
+    public static string TextRemove => L("Sil", "Delete");
+    public static string TextEmpty => L("Henüz yazı yok. \"+ Yazı ekle\" ile önizlemenin şu anki saniyesine bir yazı ekle.", "No text yet. Use \"+ Add text\" to add one at the current preview moment.");
+    public static string TextContent => L("Yazı", "Text");
+    public static string TextContentHint => L("Yeni satır için Enter.", "Press Enter for a new line.");
+    public static string TextSubContent => L("Alt satır", "Second line");
+    public static string TextHighlightWord => L("Vurgulanacak kelime", "Word to highlight");
+    public static string TextHighlightHint => L("Boş bırakırsan son kelime vurgulanır.", "Leave empty to highlight the last word.");
+    public static string TextAnimationLabel => L("Animasyon", "Animation");
+    public static string TextTipPrefix => L("İpucu: ", "Tip: ");
+    public static string TextSpeedLabel => L("Hız", "Speed");
+    public static string TextFont => L("Yazı tipi", "Font");
+    public static string TextColor => L("Renk", "Color");
+    public static string TextAccent => L("Vurgu rengi", "Accent color");
+    public static string TextSizeLabel => L("Boyut", "Size");
+    public static string TextHeight => L("Yükseklik (üst ↔ alt)", "Height (top ↔ bottom)");
+    public static string TextStartLabel => L("Başlangıç", "Starts at");
+    public static string TextStartHere => L("Önizleme anı", "Preview moment");
+    public static string TextDurationLabel => L("Ekranda kalma süresi", "Time on screen");
+    public static string TextShow => L("▶ Bu yazıyı oynat", "▶ Play this text");
+    public static string TextSecondsFormat => L("{0:0.0} sn", "{0:0.0} s");
+    public static string SpeedVerySlow => L("Çok yavaş", "Very slow");
+    public static string SpeedSlow => L("Yavaş", "Slow");
+    public static string SpeedNormal => L("Normal", "Normal");
+    public static string SpeedFast => L("Hızlı", "Fast");
+    public static string SpeedVeryFast => L("Çok hızlı", "Very fast");
+    public static string TextColorWhite => L("Beyaz", "White");
+    public static string TextColorCream => L("Krem", "Cream");
+    public static string TextColorGold => L("Altın", "Gold");
+    public static string TextColorYellow => L("Sarı", "Yellow");
+    public static string TextColorRose => L("Gül", "Rose");
+    public static string TextColorSky => L("Gök mavisi", "Sky blue");
+    public static string TextColorBlack => L("Siyah", "Black");
+
+    public static string AnimBlurIn => L("Netleşerek belirme", "Blur in");
+    public static string AnimBlurInDesc => L("Bulanık ve saydamken yavaşça netleşir. Sakin ve sinematik.", "Fades in from soft focus. Calm and cinematic.");
+    public static string AnimBlurInTip => L("Sakin, düşündüren cümleler için. Konuşmacı o cümleyi söylerken çıksın; ekranda en az 2–3 sn kalsın.",
+        "For calm, thoughtful sentences. Show it while the speaker says it; keep it on screen at least 2–3 s.");
+    public static string AnimBlurInSample => L("Kalbin huzuru zikirdedir", "Peace of heart is in remembrance");
+
+    public static string AnimWordRise => L("Kelime kelime yükselme", "Word by word rise");
+    public static string AnimWordRiseDesc => L("Kelimeler sırayla, hafifçe aşağıdan gelir.", "Words rise in one after another.");
+    public static string AnimWordRiseTip => L("Konuşmayla birlikte akan cümleler için. 4–8 kelime ideal; uzun cümlede etkisi kaybolur.",
+        "For sentences that flow with the speech. 4–8 words is ideal; long sentences lose the effect.");
+    public static string AnimWordRiseSample => L("Tevhid bilmek değil, birlemektir", "Knowing is not enough, live it");
+
+    public static string AnimMask => L("Perde açılışı", "Mask reveal");
+    public static string AnimMaskDesc => L("Her satır görünmez bir çizginin arkasından yukarı kayarak çıkar.", "Each line slides up from behind an invisible edge.");
+    public static string AnimMaskTip => L("Kısa ve güçlü sözler için. Her satıra bir-iki kelime yaz (Enter ile satır aç); büyük harf çok yakışır.",
+        "For short, strong statements. Put one or two words per line (Enter for a new line); uppercase suits it.");
+    public static string AnimMaskSample => L("Sabır,\nimanın\nyarısıdır", "Patience\nis half\nof faith");
+
+    public static string AnimTracking => L("Harf aralığı toplanma", "Tracking in");
+    public static string AnimTrackingDesc => L("Geniş aralıklı harfler yerine toplanırken belirir.", "Widely spaced letters gather into place.");
+    public static string AnimTrackingTip => L("Tek kelimelik kavram başlıkları için (İhlas, Sabır, Tevhid). Alt satıra kısa bir açıklama ekle.",
+        "For one-word concept titles. Add a short explanation as the second line.");
+    public static string AnimTrackingSample => L("İhlas", "Sincerity");
+    public static string AnimTrackingSampleSub => L("Samimiyetin adı", "The name of devotion");
+
+    public static string AnimSettle => L("Yerine oturma", "Soft settle");
+    public static string AnimSettleDesc => L("Biraz büyükten yumuşakça yerine oturur, zıplamaz.", "Settles in from slightly larger, no bounce.");
+    public static string AnimSettleTip => L("Videonun ilk 1–3 saniyesindeki kanca cümlesi için. Kısa tut (3–5 kelime), ekranın üstünde dursun.",
+        "For the hook in the first 1–3 seconds. Keep it short (3–5 words) and near the top.");
+    public static string AnimSettleSample => L("Bunu duyunca şaşıracaksın", "This will surprise you");
+
+    public static string AnimMarker => L("Vurgu kalemi", "Highlighter");
+    public static string AnimMarkerDesc => L("Önemli kelimenin arkasından soldan sağa renkli bir şerit geçer.", "A colored stroke sweeps behind the key word.");
+    public static string AnimMarkerTip => L("Cümledeki tek bir kilit kelimeyi öne çıkarmak için. Bir videoda en fazla 2–3 kez kullan, yoksa vurgu etkisini yitirir.",
+        "To bring out one key word. Use it at most 2–3 times per video or it loses its punch.");
+    public static string AnimMarkerSample => L("Asıl mesele niyettir", "Intention is what matters");
+
+    public static string AnimCinema => L("Sinema jeneriği", "Cinema title");
+    public static string AnimCinemaDesc => L("Ekran hafifçe kararır, ince harfli yazı yavaşça belirir.", "The picture dims and a thin title slowly appears.");
+    public static string AnimCinemaTip => L("Videonun en başında konu başlığı ya da en sonda kapanış için. Kısa yaz; yavaş hızda en güzel görünür.",
+        "For the topic title at the very start or a closing line at the end. Keep it short; looks best at slow speed.");
+    public static string AnimCinemaSample => L("Bir yolculuğun hikâyesi", "The story of a journey");
+    public static string AnimCinemaSampleSub => L("Hicret", "Hijra");
+
+    public static string AnimLowerThird => L("Belgesel künyesi", "Lower third");
+    public static string AnimLowerThirdDesc => L("İnce bir çizgi çizilir, isim çizginin altından çıkar, ardından unvan gelir.", "A thin line draws, the name rises under it, then the title.");
+    public static string AnimLowerThirdTip => L("Konuşmacı ilk göründüğünde, 2–4. saniye arasında. Videoda bir kez yeter; alt satıra sohbetin adını yaz.",
+        "When the speaker first appears, around seconds 2–4. Once per video is enough; put the talk's name in the second line.");
+    public static string AnimLowerThirdSample => L("Konuşmacının Adı", "Speaker Name");
+    public static string AnimLowerThirdSampleSub => L("Tevhid Sohbetleri · 3. Bölüm", "Talks on Faith · Part 3");
+
+    public static string AnimSweep => L("Işık geçişi", "Light sweep");
+    public static string AnimSweepDesc => L("Altın renkli yazının üzerinden yumuşak bir ışık süzülür.", "A soft light glides across golden text.");
+    public static string AnimSweepTip => L("Tek kelimelik güçlü başlıklar için (Hicret, Sabır). Koyu sahnelerde en güzel görünür.",
+        "For strong one-word titles. Looks best over darker footage.");
+    public static string AnimSweepSample => L("Hicret", "Hijra");
+
+    public static string AnimQuote => L("Alıntı", "Quote");
+    public static string AnimQuoteDesc => L("Tırnak belirir, satırlar sırayla netleşir, kaynak en son gelir.", "Quote mark appears, lines come into focus, then the source.");
+    public static string AnimQuoteTip => L("Ayet, hadis ya da büyüklerin sözleri için. Kaynağı alt satıra yaz; okunabilmesi için en az 4–5 sn ekranda kalsın.",
+        "For verses, hadith or sayings. Put the source in the second line; keep it on screen at least 4–5 s so it can be read.");
+    public static string AnimQuoteSample => L("Ameller\nniyetlere göredir.", "Deeds are judged\nby intentions.");
+    public static string AnimQuoteSampleSub => L("Buhârî, Bed'ü'l-vahy 1", "Bukhari, 1");
+
+    public static string AnimStamp => L("Yer / tarih damgası", "Place / date stamp");
+    public static string AnimStampDesc => L("Belgesel köşe yazısı: harfler daktilo gibi tek tek düşer.", "Documentary corner caption, typed letter by letter.");
+    public static string AnimStampTip => L("Bir olayın yerini ve zamanını anlatırken (Mekke · Miladi 610). Köşede küçük durur, konuşmayı bölmez.",
+        "When the story moves to a place and time. Sits small in the corner without distracting.");
+    public static string AnimStampSample => L("Mekke", "Mecca");
+    public static string AnimStampSampleSub => L("Miladi 610", "610 AD");
     public static string PositionTopLeft => L("Sol üst", "Top left");
     public static string PositionTopCenter => L("Orta üst", "Top center");
     public static string PositionTopRight => L("Sağ üst", "Top right");
@@ -268,12 +377,12 @@ public static class Strings
         "• Deno — MIT\n" +
         "• whisper.cpp ve Whisper.net — MIT\n" +
         "• Whisper large-v3-turbo modeli (OpenAI) — MIT\n" +
-        "• Yazı tipleri: Montserrat, Poppins, Bebas Neue, Anton, Abril Fatface, Amiri — SIL Open Font License 1.1\n" +
+        "• Yazı tipleri: Montserrat, Poppins, Bebas Neue, Anton, Abril Fatface, Amiri, Cormorant Garamond, IBM Plex Mono — SIL Open Font License 1.1\n" +
         "• Microsoft Visual C++ çalışma zamanı — Microsoft'un dağıtılabilir bileşeni\n" +
         "• .NET, WPF — MIT\n" +
         "• CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection — MIT\n" +
         "• CliWrap — MIT\n\n" +
-        "Çerçeveler ve abone ol animasyonları uygulamanın kendisi tarafından çizilir.", "• ffmpeg / ffprobe — GPL (BtbN build, downloaded from the official GitHub page on first start)\n• yt-dlp — Unlicense (public domain)\n• Deno — MIT\n• whisper.cpp and Whisper.net — MIT\n• Whisper large-v3-turbo model (OpenAI) — MIT\n• Fonts: Montserrat, Poppins, Bebas Neue, Anton, Abril Fatface, Amiri — SIL Open Font License 1.1\n• Microsoft Visual C++ runtime — Microsoft redistributable component\n• .NET, WPF — MIT\n• CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection — MIT\n• CliWrap — MIT\n\nFrames and subscribe animations are drawn by the app itself.");
+        "Çerçeveler ve abone ol animasyonları uygulamanın kendisi tarafından çizilir.", "• ffmpeg / ffprobe — GPL (BtbN build, downloaded from the official GitHub page on first start)\n• yt-dlp — Unlicense (public domain)\n• Deno — MIT\n• whisper.cpp and Whisper.net — MIT\n• Whisper large-v3-turbo model (OpenAI) — MIT\n• Fonts: Montserrat, Poppins, Bebas Neue, Anton, Abril Fatface, Amiri, Cormorant Garamond, IBM Plex Mono — SIL Open Font License 1.1\n• Microsoft Visual C++ runtime — Microsoft redistributable component\n• .NET, WPF — MIT\n• CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection — MIT\n• CliWrap — MIT\n\nFrames and subscribe animations are drawn by the app itself.");
 
     // Adım 3
     public static string Step3Title => L("AI metnini yapıştır", "Paste the AI text");

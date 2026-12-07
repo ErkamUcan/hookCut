@@ -138,6 +138,55 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+
+        <!-- Yazı sekmesi: animasyon seçimi (hap biçimli düğme, seçili olan vurgulu) -->
+        <DataTemplate x:Key="AnimationChip" DataType="{x:Type vm:AnimationChoice}">
+            <Button Cursor="Hand" Margin="0,0,6,6" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}"
+                    Command="{Binding DataContext.SelectTextAnimationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding Id}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="14" Padding="12,5" Background="{StaticResource SurfaceMuted}"
+                                BorderBrush="{StaticResource SurfaceMutedBorder}" BorderThickness="1">
+                            <TextBlock x:Name="Label" Text="{Binding Name}" FontSize="13" Foreground="{StaticResource TextPrimary}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6A4A4D" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoft}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                <Setter TargetName="Label" Property="Foreground" Value="{StaticResource AccentText}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DataTemplate>
+
+        <ControlTemplate x:Key="SwatchTemplate" TargetType="Button">
+            <Border x:Name="Ring" Width="36" Height="36" CornerRadius="18" BorderThickness="3" BorderBrush="Transparent" Padding="3">
+                <Ellipse Fill="{Binding Hex}" Stroke="#40FFFFFF" StrokeThickness="1" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource TextPrimary}" />
+                </DataTrigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <DataTemplate x:Key="TextColorSwatch" DataType="{x:Type vm:ColorChoice}">
+            <Button Cursor="Hand" Margin="0,0,8,8" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Template="{StaticResource SwatchTemplate}"
+                    Command="{Binding DataContext.SetTextColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding Hex}" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="TextAccentSwatch" DataType="{x:Type vm:ColorChoice}">
+            <Button Cursor="Hand" Margin="0,0,8,8" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Template="{StaticResource SwatchTemplate}"
+                    Command="{Binding DataContext.SetTextAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding Hex}" />
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid>
@@ -346,6 +395,193 @@
                                        Text="{x:Static core:Strings.StyleRemembered}" />
                         </StackPanel>
                     </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{x:Static core:Strings.TabTexts}">
+                <DockPanel Margin="0,10,0,0">
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Margin="12,0,0,0" VerticalAlignment="Top"
+                                Content="{x:Static core:Strings.TextAdd}" Command="{Binding AddTextCommand}" />
+                        <TextBlock Style="{StaticResource HintText}" FontSize="13" TextWrapping="Wrap" Text="{x:Static core:Strings.TextsHint}" />
+                    </DockPanel>
+
+                    <!-- Yazı listesi -->
+                    <ListBox DockPanel.Dock="Top" Margin="0,10,0,0" MaxHeight="150" ItemsSource="{Binding TextItems}"
+                             SelectedItem="{Binding SelectedTextItem}" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             Visibility="{Binding HasTextItems, Converter={StaticResource BoolToVisibility}}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Root" Padding="10,7" Margin="0,0,0,4" CornerRadius="8" Background="Transparent"
+                                                    BorderBrush="{StaticResource SurfaceMutedBorder}" BorderThickness="1">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Root" Property="Background" Value="#2A2224" />
+                                                    <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:TextItemViewModel}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="13" Margin="8,0,0,0"
+                                            Content="{x:Static core:Strings.TextRemove}"
+                                            Command="{Binding DataContext.RemoveTextCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                    <TextBlock DockPanel.Dock="Right" FontSize="13" VerticalAlignment="Center" Margin="8,0,0,0"
+                                               Foreground="{StaticResource TextSecondary}" Text="{Binding TimeText}" />
+                                    <StackPanel>
+                                        <TextBlock FontSize="15" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock FontSize="12" Foreground="{StaticResource TextSecondary}" Text="{Binding AnimationName}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock DockPanel.Dock="Top" FontSize="14" TextWrapping="Wrap" Margin="0,14,0,0"
+                               Text="{x:Static core:Strings.TextEmpty}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasTextItems}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Seçili yazının düzenleyicisi -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0"
+                                  Visibility="{Binding HasSelectedText, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Margin="0,0,12,0" DataContext="{Binding SelectedTextItem}">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.TextAnimationLabel}" />
+                            <ItemsControl ItemsSource="{Binding DataContext.ModernAnimations, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          ItemTemplate="{StaticResource AnimationChip}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding DataContext.FilmAnimations, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          ItemTemplate="{StaticResource AnimationChip}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+
+                            <!-- Açıklama + ipucu -->
+                            <Border Margin="0,4,0,0" Padding="12,10" CornerRadius="10" Background="{StaticResource AccentSoft}">
+                                <StackPanel>
+                                    <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding Description}" />
+                                    <TextBlock FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{StaticResource AccentText}"
+                                               Text="{Binding Tip}" />
+                                </StackPanel>
+                            </Border>
+
+                            <DockPanel Margin="0,14,0,0">
+                                <TextBlock DockPanel.Dock="Right" FontSize="14" MinWidth="80" TextAlignment="Right" VerticalAlignment="Bottom"
+                                           Foreground="{StaticResource TextSecondary}" Text="{Binding SpeedText}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0" Text="{x:Static core:Strings.TextSpeedLabel}" />
+                            </DockPanel>
+                            <Slider Minimum="0" Maximum="4" IsSnapToTickEnabled="True" TickFrequency="1" TickPlacement="BottomRight"
+                                    Value="{Binding SpeedIndex, Delay=150}" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,4" Text="{x:Static core:Strings.TextContent}" />
+                            <TextBox FontSize="16" Padding="8,5" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="58"
+                                     Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, Delay=400}" />
+                            <TextBlock Style="{StaticResource HintText}" FontSize="12" Margin="0,3,0,0" Text="{x:Static core:Strings.TextContentHint}" />
+
+                            <StackPanel Visibility="{Binding UsesSubText, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,10,0,4" Text="{x:Static core:Strings.TextSubContent}" />
+                                <TextBox FontSize="15" Padding="8,5" Text="{Binding SubText, UpdateSourceTrigger=PropertyChanged, Delay=400}" />
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding UsesHighlight, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,10,0,4" Text="{x:Static core:Strings.TextHighlightWord}" />
+                                <TextBox FontSize="15" Padding="8,5" Text="{Binding HighlightWord, UpdateSourceTrigger=PropertyChanged, Delay=400}" />
+                                <TextBlock Style="{StaticResource HintText}" FontSize="12" Margin="0,3,0,0" Text="{x:Static core:Strings.TextHighlightHint}" />
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,4" Text="{x:Static core:Strings.TextStartLabel}" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource SecondaryButton}" Content="−" MinWidth="44"
+                                        Command="{Binding DataContext.NudgeTextStartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="-0.5" />
+                                <TextBlock FontSize="17" MinWidth="70" TextAlignment="Center" VerticalAlignment="Center" Text="{Binding StartText}" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="+" MinWidth="44"
+                                        Command="{Binding DataContext.NudgeTextStartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="0.5" />
+                                <Button Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Content="{x:Static core:Strings.TextStartHere}"
+                                        Command="{Binding DataContext.TextStartHereCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </StackPanel>
+
+                            <DockPanel Margin="0,12,0,0">
+                                <TextBlock DockPanel.Dock="Right" FontSize="14" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Bottom"
+                                           Text="{Binding DurationText}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0" Text="{x:Static core:Strings.TextDurationLabel}" />
+                            </DockPanel>
+                            <Slider Minimum="1" Maximum="15" SmallChange="0.5" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="0.5"
+                                    Value="{Binding Duration, Delay=200}" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,4" Text="{x:Static core:Strings.TextFont}" />
+                            <ComboBox ItemsSource="{Binding DataContext.TextFontList, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      DisplayMemberPath="DisplayName" SelectedValuePath="Key" SelectedValue="{Binding Font}"
+                                      FontSize="16" MinWidth="240" HorizontalAlignment="Left" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,12,0,6" Text="{x:Static core:Strings.TextColor}" />
+                            <ItemsControl ItemsSource="{Binding DataContext.TextColorChoices, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          ItemTemplate="{StaticResource TextColorSwatch}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+
+                            <StackPanel Visibility="{Binding UsesAccent, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,8,0,6" Text="{x:Static core:Strings.TextAccent}" />
+                                <ItemsControl ItemsSource="{Binding DataContext.TextAccentChoices, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              ItemTemplate="{StaticResource TextAccentSwatch}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,10,0,0" Text="{x:Static core:Strings.TextSizeLabel}" />
+                            <Slider Minimum="{Binding DataContext.TextMinSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    Maximum="{Binding DataContext.TextMaxSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    SmallChange="2" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="2" Value="{Binding Size, Delay=200}" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,10,0,0" Text="{x:Static core:Strings.TextHeight}" />
+                            <Slider Minimum="{Binding DataContext.TextMinY, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    Maximum="{Binding DataContext.TextMaxY, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    SmallChange="10" LargeChange="60" IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding Y, Delay=200}" />
+
+                            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,14,0,8"
+                                    Content="{x:Static core:Strings.TextShow}"
+                                    Command="{Binding DataContext.PlayTextCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
             </TabItem>
 
             <TabItem Header="{x:Static core:Strings.TabLogo}">

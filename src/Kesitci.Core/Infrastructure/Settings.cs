@@ -17,6 +17,10 @@ public sealed class AppSettings
     public string? LastCropLink { get; set; }
     public double? LastCropCenter { get; set; }
 
+    /// <summary>Yazı katmanında son seçilen animasyon ve hız; yeni yazı bunlarla başlar.</summary>
+    public Texts.TextAnimation LastTextAnimation { get; set; } = Texts.TextAnimation.BlurIn;
+    public Texts.TextSpeed LastTextSpeed { get; set; } = Texts.TextSpeed.Normal;
+
     /// <summary>Altyazı görünümü (kanal şablonu): son seçilen stil sonraki videolarda da kullanılır.</summary>
     public Subtitles.SubtitleStyle SubtitleStyle { get; set; } = new();
 

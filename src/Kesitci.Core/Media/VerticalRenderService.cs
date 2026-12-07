@@ -7,8 +7,9 @@ namespace Kesitci.Core.Media;
 
 /// <param name="Subtitles">Videoya yakılacak altyazının ASS içeriği; null ise altyazısız.</param>
 /// <param name="Layers">Çerçeve, logo, animasyon katmanları; null ise yok.</param>
+/// <param name="Texts">Yazı katmanının ASS içeriği; null ise yazı yok.</param>
 public sealed record RenderRequest(string Input, string Output, VideoInfo Source, int ForegroundHeight, int CropX,
-    string? Subtitles = null, RenderLayers? Layers = null);
+    string? Subtitles = null, RenderLayers? Layers = null, string? Texts = null);
 
 public interface IVerticalRenderService
 {
@@ -33,12 +34,15 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
     private const string RenderAssName = "altyazi.ass";
     private const string PreviewAssName = "onizleme.ass";
     private const string ClipAssName = "oynatma.ass";
+    private const string RenderTextName = "yazi.ass";
+    private const string PreviewTextName = "onizleme-yazi.ass";
+    private const string ClipTextName = "oynatma-yazi.ass";
 
     /// <summary>Yalnızca bulanık arka plan + kadraj (katmansız, altyazısız) filtresi.</summary>
     public static string BuildFilter(int foregroundHeight, int cropX) =>
         RenderComposer.Build(foregroundHeight, cropX, RenderLayers.None, null).Filter;
 
-    /// <summary>Altyazı varsa ass dosyasını ve yazı tiplerini çalışma klasörüne yazar; ffmpeg orada çalışır.</summary>
+    /// <summary>Altyazı (ya da yazı katmanı) varsa ass dosyasını ve yazı tiplerini çalışma klasörüne yazar; ffmpeg orada çalışır.</summary>
     private static string? PrepareSubtitles(string? subtitles, string assName)
     {
         if (subtitles is null) return null;
@@ -54,8 +58,9 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         var assFile = PrepareSubtitles(request.Subtitles, PreviewAssName);
+        var textFile = PrepareSubtitles(request.Texts, PreviewTextName);
         var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile,
-            RenderComposer.PreviewScale);
+            RenderComposer.PreviewScale, textFile);
 
         // -copyts: kare kendi zamanını korur; altyazı ve animasyon o anki hallerini gösterir.
         List<string> args = ["-hide_banner", "-nostdin", "-y", "-ss", Seconds(atSeconds), "-copyts", "-i", request.Input];
@@ -70,8 +75,9 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         var assFile = PrepareSubtitles(request.Subtitles, ClipAssName);
+        var textFile = PrepareSubtitles(request.Texts, ClipTextName);
         var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile,
-            RenderComposer.PreviewScale);
+            RenderComposer.PreviewScale, textFile);
 
         List<string> args =
         [
@@ -122,7 +128,9 @@ public sealed class VerticalRenderService(IToolLocator tools, ProcessRunner runn
     {
         var ffmpeg = tools.Require(Tool.Ffmpeg);
         var assFile = PrepareSubtitles(request.Subtitles, RenderAssName);
-        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile);
+        var textFile = PrepareSubtitles(request.Texts, RenderTextName);
+        var graph = RenderComposer.Build(request.ForegroundHeight, request.CropX, request.Layers ?? RenderLayers.None, assFile,
+            textAssFile: textFile);
 
         // Önce geçici dosyaya yaz; yarım kalan bir çıktı asla asıl ad altında durmasın.
         var temp = Path.Combine(Path.GetDirectoryName(request.Output)!,

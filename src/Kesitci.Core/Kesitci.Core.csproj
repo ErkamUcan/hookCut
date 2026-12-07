@@ -17,7 +17,7 @@
 
   <!-- Altyazı yazı tipleri (OFL lisanslı, lisans metinleri yanlarında). Çalışırken ffmpeg için diske açılır. -->
   <ItemGroup>
-    <EmbeddedResource Include="Fonts\*.ttf" LogicalName="Kesitci.Core.Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fonts\*.ttf;Fonts\*.otf" LogicalName="Kesitci.Core.Fonts.%(Filename)%(Extension)" />
     <None Include="Fonts\OFL-*.txt" />
   </ItemGroup>
 

@@ -39,7 +39,9 @@ public static class RenderComposer
     /// Tüm grafiğin ölçeği. Önizlemede (0.5) bütün iş baştan küçük boyutta yapılır; görüntü aynı, yalnızca çözünürlük düşük.
     /// Altyazı ölçeklenmez: ASS PlayRes 1080x1920 olduğu için libass kendisi ölçekler.
     /// </param>
-    public static Graph Build(int foregroundHeight, int cropX, RenderLayers layers, string? assFile, double scale = 1)
+    /// <param name="textAssFile">Yazı katmanının ASS dosyası (altyazının altında çizilir); null ise yok.</param>
+    public static Graph Build(int foregroundHeight, int cropX, RenderLayers layers, string? assFile, double scale = 1,
+        string? textAssFile = null)
     {
         int S(double value) => (int)Math.Round(value * scale);
         int Even(double value) => (int)Math.Round(value * scale / 2) * 2;
@@ -92,6 +94,7 @@ public static class RenderComposer
         }
 
         var tail = new List<string>();
+        if (textAssFile is not null) tail.Add($"ass={textAssFile}:fontsdir={FontStore.DirName}");
         if (assFile is not null) tail.Add($"ass={assFile}:fontsdir={FontStore.DirName}");
         tail.Add("format=yuv420p");
         sb.Append($";[{current}]{string.Join(',', tail)}{OutputLabel}");

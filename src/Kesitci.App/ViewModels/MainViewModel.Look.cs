@@ -140,6 +140,7 @@ public sealed partial class MainViewModel
         LoadStyle(_settings.Current.SubtitleStyle);
         LoadLayers(_settings.Current.Layers);
         SetDocument(LoadSubtitleDocument(clip));
+        LoadTexts(clip);
         SubtitlesEnabled = clip.State.SubtitlesEnabled;
         LookDuration = Math.Max(1, _sourceInfo!.Duration.TotalSeconds);
         LookPreviewSeconds = _subtitles?.VisibleLines.FirstOrDefault() is { } first
@@ -156,6 +157,7 @@ public sealed partial class MainViewModel
     {
         StopPlayback();
         SaveSubtitlesIfDirty();
+        SaveTextsIfDirty();
         Step = Step.Frame;
     }
 
@@ -402,6 +404,7 @@ public sealed partial class MainViewModel
             {
                 _lookTimer.Stop();
                 SaveSubtitlesIfDirty();
+                SaveTextsIfDirty();
                 await RefreshLookPreviewAsync();
             };
         }
@@ -422,7 +425,7 @@ public sealed partial class MainViewModel
         _lookPreviewCts?.Cancel();
         var cts = _lookPreviewCts = new CancellationTokenSource();
         var request = new RenderRequest(PreviewInput(_clip), "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
-            BuildLayers());
+            BuildLayers(), BuildTextAss());
         var png = TempFiles.NewPath(".png");
         try
         {
@@ -486,7 +489,7 @@ public sealed partial class MainViewModel
         if (seconds < 0.5) (from, seconds) = (Math.Max(0, LookDuration - 10), Math.Min(10, LookDuration));
         var output = TempFiles.NewPath(".mp4");
         var request = new RenderRequest(PreviewInput(_clip), "", _sourceInfo, ForegroundHeight, (int)Math.Round(CropX), BuildAss(),
-            BuildLayers());
+            BuildLayers(), BuildTextAss());
 
         IsPreparingPlayback = true;
         try

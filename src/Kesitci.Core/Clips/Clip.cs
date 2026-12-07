@@ -36,6 +36,7 @@ public sealed class Clip(string folder, ClipState state)
     public string? TextPath => State.TextFile is null ? null : Path.Combine(Folder, State.TextFile);
     public string? SubtitlePath => State.SubtitleFile is null ? null : Path.Combine(Folder, State.SubtitleFile);
     public string SubtitleDataPath => Path.Combine(Folder, Subtitles.SubtitleDocument.FileName);
+    public string TextDataPath => Path.Combine(Folder, Texts.TextOverlayDocument.FileName);
 
     /// <summary>Aynı kaynaktan alınan kesitleri tanımak için: YouTube linki ya da yerel dosya yolu.</summary>
     public string SourceKey => State.Link.Length > 0 ? State.Link : State.SourceFile ?? "";

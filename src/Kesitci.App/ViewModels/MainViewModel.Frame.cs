@@ -160,7 +160,9 @@ public sealed partial class MainViewModel
         var cropX = (int)Math.Round(CropX);
         StopPlayback();
         SaveSubtitlesIfDirty();
-        var request = new RenderRequest(clip.HorizontalPath, output, _sourceInfo!, ForegroundHeight, cropX, BuildAss(), BuildLayers());
+        SaveTextsIfDirty();
+        var request = new RenderRequest(clip.HorizontalPath, output, _sourceInfo!, ForegroundHeight, cropX, BuildAss(), BuildLayers(),
+            BuildTextAss());
 
         return RunOperationAsync(async ct =>
         {

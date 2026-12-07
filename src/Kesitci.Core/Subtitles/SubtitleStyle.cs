@@ -1,7 +1,7 @@
 namespace Kesitci.Core.Subtitles;
 
 /// <summary>Uygulamayla gelen açık lisanslı (OFL) bir yazı tipi. AssName, libass'ın tanıdığı aile adıdır.</summary>
-public sealed record SubtitleFont(string Key, string DisplayName, string FileName, string AssName, bool Bold);
+public sealed record SubtitleFont(string Key, string DisplayName, string FileName, string AssName, bool Bold, bool Italic = false);
 
 public static class SubtitleFonts
 {
@@ -18,6 +18,22 @@ public static class SubtitleFonts
     public static readonly SubtitleFont Arabic = new("amiri", "Amiri", "Amiri-Bold.ttf", "Amiri", true);
 
     public static IEnumerable<SubtitleFont> AllWithArabic => All.Append(Arabic);
+
+    /// <summary>Yalnızca yazı katmanında: film/belgesel tarzı için serif ve daktilo yazı tipleri.</summary>
+    public static readonly IReadOnlyList<SubtitleFont> TextExtras =
+    [
+        new("cormorant", "Cormorant Garamond", "CormorantGaramond-SemiBold.otf", "Cormorant Garamond SemiBold", false),
+        new("cormorant-italik", "Cormorant Garamond Italic", "CormorantGaramond-SemiBoldItalic.otf", "Cormorant Garamond SemiBold", false, Italic: true),
+        new("mono", "IBM Plex Mono", "IBMPlexMono-Medium.ttf", "IBM Plex Mono Medium", false),
+    ];
+
+    /// <summary>Yazı katmanında seçilebilen bütün yazı tipleri.</summary>
+    public static readonly IReadOnlyList<SubtitleFont> ForText = [.. All, .. TextExtras];
+
+    /// <summary>Uygulamayla gelen bütün yazı tipi dosyaları (ffmpeg klasörüne açılanlar).</summary>
+    public static IEnumerable<SubtitleFont> Everything => AllWithArabic.Concat(TextExtras);
+
+    public static SubtitleFont FindForText(string key) => ForText.FirstOrDefault(f => f.Key == key) ?? All[0];
 
     public static SubtitleFont Find(string key) => All.FirstOrDefault(f => f.Key == key) ?? All[0];
 }
