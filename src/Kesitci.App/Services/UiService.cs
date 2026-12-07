@@ -70,6 +70,12 @@ public sealed class UiService(IAppLog log, SettingsService settings)
         }
     }
 
+    public string? PickSubtitleFile()
+    {
+        var dialog = new OpenFileDialog { Title = Strings.SubtitlePickTitle, Filter = Strings.SubtitleFileFilter };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
     public string? PickImageFile(string title)
     {
         var dialog = new OpenFileDialog { Title = title, Filter = Strings.ImageFilter };

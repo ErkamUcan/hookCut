@@ -98,7 +98,7 @@ public sealed partial class MainViewModel : ObservableObject
         nameof(ResumeCommand), nameof(BackToFrameCommand), nameof(OpenSettingsCommand), nameof(InstallToolsCommand),
         nameof(CheckToolsCommand), nameof(BackToClipCommand), nameof(PickLocalVideoCommand), nameof(TranscribeCommand),
         nameof(RetranscribeCommand), nameof(ContinueToLookCommand), nameof(BackToFrameFromLookCommand),
-        nameof(FinishWithoutTextCommand))]
+        nameof(FinishWithoutTextCommand), nameof(ImportSubtitleFileCommand), nameof(ImportYoutubeSubtitlesCommand))]
     private bool _isBusy;
 
     public bool IsIdle => !IsBusy;

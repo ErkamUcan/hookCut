@@ -13,6 +13,12 @@ public interface IDownloadService
 
     /// <summary>Önizleme için videonun yalnızca sesini (m4a) indirir; yüzde ilerlemesi bildirir.</summary>
     Task<string> DownloadPreviewAudioAsync(string url, string outputBasePath, IProgress<double> progress, CancellationToken ct);
+
+    /// <summary>
+    /// Videonun kanalın yüklediği altyazısını (ya da <paramref name="automatic"/> ise YouTube'un otomatik altyazısını)
+    /// indirir. Bu dilde altyazı yoksa null.
+    /// </summary>
+    Task<string?> DownloadSubtitlesAsync(string url, string language, string outputBasePath, bool automatic, CancellationToken ct);
 }
 
 public sealed partial class DownloadService(IToolLocator tools, ProcessRunner runner, IAppLog log) : IDownloadService
@@ -94,6 +100,60 @@ public sealed partial class DownloadService(IToolLocator tools, ProcessRunner ru
 
         log.Error($"Önizleme sesi indirilemedi. Çıkış kodu {result.ExitCode}.");
         throw new UserFacingException(Strings.PreviewAudioFailed);
+    }
+
+    public async Task<string?> DownloadSubtitlesAsync(string url, string language, string outputBasePath, bool automatic, CancellationToken ct)
+    {
+        var ytDlp = tools.Require(Tool.YtDlp);
+        var ffmpeg = tools.Require(Tool.Ffmpeg);
+        var deno = tools.Require(Tool.Deno);
+
+        // Önce kanalın yüklediği altyazı denenir; otomatik altyazı yalnızca kullanıcı onaylarsa (dini terimlerde zayıf).
+        // Otomatikte videonun kendi dilindeki iz ("tr-orig") istenir: düz dil kodu YouTube'un çevirisini ister ve çoğu
+        // zaman "429 Too Many Requests" ile reddedilir. Önce konuşma diline uyan iz, yoksa herhangi bir orijinal iz.
+        string[] attempts = automatic ? [$"{language}-orig", ".*-orig"] : [$"{language},{language}-.*"];
+        var dir = Path.GetDirectoryName(outputBasePath)!;
+        var prefix = Path.GetFileName(outputBasePath) + ".";
+
+        foreach (var langs in attempts)
+        {
+            var args = new List<string>
+            {
+                "--ignore-config",
+                "--no-playlist",
+                "--skip-download",
+                // Altyazı küçük bir dosya: YouTube yavaşlatırsa dakikalarca yeniden denemek yerine kısa sürede vazgeç.
+                "--retries", "2",
+                "--socket-timeout", "15",
+                automatic ? "--write-auto-subs" : "--write-subs",
+                "--sub-langs", langs,
+                "--sub-format", "vtt/srt/best",
+                "--ffmpeg-location", ffmpeg,
+                "-o", outputBasePath.Replace("%", "%%") + ".%(ext)s",
+                url,
+            };
+
+            var result = await runner.RunAsync(ytDlp, args, null, ct, environment: YtDlpEnvironment(deno));
+            var files = Directory.Exists(dir)
+                ? Directory.GetFiles(dir, prefix + "*").Where(f => Subtitles.SubtitleImport.Extensions.Contains(Path.GetExtension(f).ToLowerInvariant())).ToList()
+                : [];
+            // Birden çok iz inerse (ör. seslendirme varsa "tr-orig" ve "en-orig") konuşma diline uyan seçilir.
+            var file = files.FirstOrDefault(f => Path.GetFileName(f).Contains("." + language + "-orig.", StringComparison.OrdinalIgnoreCase))
+                       ?? files.FirstOrDefault();
+            foreach (var other in files.Where(f => f != file))
+            {
+                try { File.Delete(other); }
+                catch (IOException) { }
+            }
+            if (file is not null) return file;
+            if (!result.Success)
+            {
+                log.Error($"Altyazı indirilemedi. Çıkış kodu {result.ExitCode}.");
+                throw new UserFacingException(ExplainFailure(result.Output));
+            }
+            // Video açıldı ama bu dilde altyazı yok: varsa sonraki deneme.
+        }
+        return null;
     }
 
     /// <summary>yt-dlp, YouTube için deno'yu PATH'te arar.</summary>

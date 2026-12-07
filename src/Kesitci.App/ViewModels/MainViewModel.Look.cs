@@ -142,6 +142,7 @@ public sealed partial class MainViewModel
         SetDocument(LoadSubtitleDocument(clip));
         LoadTexts(clip);
         LoadTransitions(_settings.Current.Transitions);
+        OnPropertyChanged(nameof(CanUseYoutubeSubtitles));
         SubtitlesEnabled = clip.State.SubtitlesEnabled;
         LookDuration = Math.Max(1, _sourceInfo!.Duration.TotalSeconds);
         LookPreviewSeconds = _subtitles?.VisibleLines.FirstOrDefault() is { } first

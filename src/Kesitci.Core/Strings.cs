@@ -211,6 +211,32 @@ public static class Strings
     public static string TabFrame => L("Çerçeve", "Frame");
     public static string TabSubscribe => L("Abone ol", "Subscribe");
 
+    // ---- Harici altyazı (Faz 12) ----
+    public static string SubtitlesOr => L("Ya da hazır bir altyazı kullan:", "Or use existing subtitles:");
+    public static string SubtitlesFromFile => L("Altyazı dosyası yükle", "Load subtitle file");
+    public static string SubtitlesFromYoutube => L("YouTube'daki altyazıyı al", "Get YouTube subtitles");
+    public static string SubtitlePickTitle => L("Altyazı dosyası seç", "Choose a subtitle file");
+    public static string SubtitleFileFilter => L("Altyazı dosyaları (*.srt, *.vtt, *.ass)|*.srt;*.vtt;*.ass;*.ssa", "Subtitle files (*.srt, *.vtt, *.ass)|*.srt;*.vtt;*.ass;*.ssa");
+    public static string SubtitleReplaceQuestion => L("Mevcut altyazı satırlarının yerine yenisi gelsin mi? Satırlarda yaptığın düzeltmeler kaybolur.",
+        "Replace the current subtitle lines? Your edits to them will be lost.");
+    public static string SubtitleImportFailed => L("Altyazı dosyası okunamadı. Bir .srt, .vtt ya da .ass dosyası seçtiğinden emin ol.",
+        "Could not read the subtitle file. Make sure it is an .srt, .vtt or .ass file.");
+    public static string SubtitleImportEmpty => L("Bu altyazıda kesitin aralığına düşen satır bulunamadı. Doğru video ya da dosya mı?",
+        "No subtitle lines fall inside this clip. Is it the right video or file?");
+    public static string SubtitleImported => L("Altyazı yüklendi: {0} satır. Kelime zamanları tahminidir; gerekirse satırları düzelt.",
+        "Subtitles loaded: {0} lines. Word timings are estimated; fix lines if needed.");
+    public static string SubtitleImportedTimed => L("Altyazı yüklendi: {0} satır. Gerekirse satırları düzelt.", "Subtitles loaded: {0} lines. Fix lines if needed.");
+    public static string SubtitleImportedTrimmed => L("Dosya videonun tamamına ait; kesitin aralığı alındı.", "The file covers the whole video; only this clip's part was used.");
+    public static string YoutubeSubsDownloading => L("YouTube altyazısı indiriliyor...", "Downloading YouTube subtitles...");
+    public static string YoutubeNoManualSubs => L("Bu videoda kanalın yüklediği altyazı yok. YouTube'un otomatik altyazısı alınsın mı?\n\nOtomatik altyazı dini terimlerde hatalı olabilir; \"Yazıya dök\" genelde daha doğru sonuç verir.",
+        "This video has no uploaded subtitles. Use YouTube's automatic captions?\n\nAutomatic captions may get religious terms wrong; \"Transcribe\" is usually more accurate.");
+    public static string YoutubeNoSubs => L("Bu videoda bu dilde altyazı bulunamadı. \"Yazıya dök\" ile altyazı oluşturabilirsin.",
+        "No subtitles in this language for this video. Use \"Transcribe\" to create them.");
+    public static string YoutubeAutoImported => L("YouTube'un otomatik altyazısı yüklendi: {0} satır. Dini terimleri kontrol et.",
+        "YouTube's automatic captions loaded: {0} lines. Check religious terms.");
+    public static string SubtitlesFromFileShort => L("Dosyadan yükle", "Load file");
+    public static string SubtitlesFromYoutubeShort => L("YouTube'dan al", "From YouTube");
+
     // ---- Giriş / çıkış (Faz 11) ----
     public static string TabTransitions => L("Giriş/çıkış", "Intro/outro");
     public static string TransIntro => L("Giriş", "Intro");
